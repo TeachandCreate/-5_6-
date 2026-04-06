@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight 5 — Unit 6a: Wake Up! 🌅</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Nunito', sans-serif; }
+  body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+  .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .btn-animate { transition: all 0.2s; }
+  .btn-animate:active { transform: scale(0.95); }
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounceIn { 0% { opacity: 0; transform: scale(0.3); } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-200px) rotate(720deg); opacity: 0; } }
+  .slide-in { animation: slideIn 0.5s ease-out; }
+  .bounce-in { animation: bounceIn 0.6s ease-out; }
+  .shake { animation: shake 0.5s ease-in-out; }
+  .float { animation: float 3s ease-in-out infinite; }
+  .correct { background: linear-gradient(135deg, #10b981, #059669) !important; color: white !important; }
+  .wrong { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: white !important; }
+  .nav-btn { position: relative; overflow: hidden; }
+  .nav-btn::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: #fff; transform: scaleX(0); transition: transform 0.3s; }
+  .nav-btn.active::after { transform: scaleX(1); }
+  .nav-btn:hover::after { transform: scaleX(1); }
+  .progress-bar { transition: width 0.5s ease-in-out; }
+  .drag-over { border: 3px dashed #8b5cf6 !important; background: rgba(139, 92, 246, 0.1) !important; }
+  .clock-face { filter: drop-shadow(0 4px 20px rgba(0,0,0,0.15)); }
+  .game-card { perspective: 1000px; }
+  .game-card-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+  .game-card.flipped .game-card-inner { transform: rotateY(180deg); }
+  .game-card-front, .game-card-back { backface-visibility: hidden; }
+  .game-card-back { transform: rotateY(180deg); }
+  .section-hidden { display: none; }
+  .section-visible { display: block; animation: slideIn 0.5s ease-out; }
+  .confetti-piece { position: fixed; width: 14px; height: 14px; z-index: 9999; pointer-events: none; }
+  .glow { box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+</style>
+</head>
+<body class="text-gray-800">
+
+<div id="app" class="max-w-7xl mx-auto px-4 py-4">
+  <!-- Header -->
+  <header class="text-center mb-6 slide-in">
+    <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-3 drop-shadow-lg">
+      🌅 Wake Up! <span class="text-yellow-300">Unit 6a</span>
+    </h1>
+    <p class="text-white/80 text-2xl">Spotlight 5 • Daily Routines & Telling Time</p>
+    <div class="flex justify-center items-center gap-6 mt-4 flex-wrap">
+      <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-3 text-white font-bold text-xl">
+        ⭐ Score: <span id="totalScore">0</span>
+      </div>
+      <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-3 text-white font-bold text-xl">
+        🏆 Level: <span id="playerLevel">Beginner</span>
+      </div>
+      <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-3 text-white font-bold text-xl">
+        🔥 Streak: <span id="streakCount">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="bg-white/10 backdrop-blur-md rounded-2xl p-3 mb-6 flex flex-wrap justify-center gap-3 slide-in">
+    <button onclick="showSection('vocab')" class="nav-btn active bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="vocab">📚 Vocabulary</button>
+    <button onclick="showSection('time')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="time">🕐 Telling Time</button>
+    <button onclick="showSection('reading')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="reading">📖 Reading</button>
+    <button onclick="showSection('grammar')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="grammar">✏️ Grammar</button>
+    <button onclick="showSection('games')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="games">🎮 Games (10)</button>
+    <button onclick="showSection('vpr')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="vpr">📝 ВПР</button>
+    <button onclick="showSection('homework')" class="nav-btn bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3 rounded-xl text-lg transition-all" data-section="homework">📋 Homework</button>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 md:p-10 min-h-[600px]">
+
+    <!-- SECTION: VOCABULARY -->
+    <section id="section-vocab" class="section-visible">
+      <h2 class="text-4xl font-extrabold text-purple-700 mb-4 flex items-center gap-4">
+        📚 Daily Activities <span class="text-lg font-normal text-gray-500 bg-purple-100 px-4 py-2 rounded-full">Vocabulary</span>
+      </h2>
+      
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-2xl p-6 border-4 border-yellow-300 mb-8">
+        <h3 class="text-2xl font-extrabold text-yellow-700 mb-4">💡 Что мы изучаем?</h3>
+        <div class="bg-white rounded-xl p-5 shadow-lg text-xl leading-relaxed">
+          <p class="mb-3">📌 <strong>Daily activities</strong> — это <strong>повседневные действия</strong>, которые мы делаем каждый день. В английском языке они делятся на три части дня:</p>
+          <div class="grid md:grid-cols-3 gap-4 mt-4">
+            <div class="bg-yellow-100 rounded-xl p-4 text-center">
+              <div class="text-5xl mb-2">🌅</div>
+              <p class="font-extrabold text-yellow-700 text-2xl">In the morning</p>
+              <p class="text-yellow-600 text-lg">Утром (6:00–12:00)</p>
+            </div>
+            <div class="bg-blue-100 rounded-xl p-4 text-center">
+              <div class="text-5xl mb-2">☀️</div>
+              <p class="font-extrabold text-blue-700 text-2xl">In the afternoon</p>
+              <p class="text-blue-600 text-lg">Днём (12:00–17:00)</p>
+            </div>
+            <div class="bg-indigo-100 rounded-xl p-4 text-center">
+              <div class="text-5xl mb-2">🌙</div>
+              <p class="font-extrabold text-indigo-700 text-2xl">In the evening</p>
+              <p class="text-indigo-600 text-lg">Вечером (17:00–23:00)</p>
+            </div>
+          </div>
+          <p class="mt-4 text-gray-600 text-lg">🔊 Нажми на картинку, чтобы услышать произношение!</p>
+        </div>
+      </div>
+
+      <!-- Time Periods - VERTICAL LAYOUT -->
+      <div class="space-y-10 mb-10">
+        
+        <!-- ============ MORNING ============ -->
+        <div class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-3xl p-8 border-5 border-yellow-300">
+          <div class="text-center mb-8">
+            <div class="text-8xl mb-4">🌅</div>
+            <h3 class="text-4xl font-extrabold text-yellow-700">In the Morning</h3>
+            <p class="text-yellow-600 text-2xl mt-2">Утром</p>
+          </div>
+          <div class="space-y-8 max-w-4xl mx-auto">
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('get up')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1a015aff5-aba9-4ba2-9c37-fa65134a7a95.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-yellow-200 flex-shrink-0" alt="get up">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">get up</p>
+                <p class="text-gray-500 text-2xl">просыпаться</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I get up at 7 o'clock.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('get up')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('go jogging')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1a07bb9dc-7fbd-46ae-b67f-d13070eb1270.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-yellow-200 flex-shrink-0" alt="go jogging">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">go jogging</p>
+                <p class="text-gray-500 text-2xl">заниматься бегом</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I go jogging in the morning.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('go jogging')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('go to school')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/10d45ac8e-8c5d-4921-9d41-245fb52153cc.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-yellow-200 flex-shrink-0" alt="go to school">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">go to school</p>
+                <p class="text-gray-500 text-2xl">идти в школу</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I go to school at 8 o'clock.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('go to school')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('have breakfast')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/191069726-75b0-438d-8ced-32263b106353.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-yellow-200 flex-shrink-0" alt="have breakfast">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">have breakfast</p>
+                <p class="text-gray-500 text-2xl">завтракать</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I have breakfast at 7:30.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('have breakfast')">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ AFTERNOON ============ -->
+        <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-3xl p-8 border-5 border-blue-300">
+          <div class="text-center mb-8">
+            <div class="text-8xl mb-4">☀️</div>
+            <h3 class="text-4xl font-extrabold text-blue-700">In the Afternoon</h3>
+            <p class="text-blue-600 text-2xl mt-2">Днём</p>
+          </div>
+          <div class="space-y-8 max-w-4xl mx-auto">
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('have lunch')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1ece422a0-047f-4003-8a4e-f8d9c535c8f9.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-blue-200 flex-shrink-0" alt="have lunch">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">have lunch</p>
+                <p class="text-gray-500 text-2xl">обедать</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I have lunch at 1 o'clock.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('have lunch')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('do the shopping')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/107ea73ea-771d-410f-9ef6-475b182a376d.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-blue-200 flex-shrink-0" alt="do the shopping">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">do the shopping</p>
+                <p class="text-gray-500 text-2xl">делать покупки</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: Mum does the shopping in the afternoon.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('do the shopping')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('have a cup of tea')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1254c2a6e-48ed-431d-8acd-fba3ddfd73de.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-blue-200 flex-shrink-0" alt="have a cup of tea">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">have a cup of tea</p>
+                <p class="text-gray-500 text-2xl">пить чай</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I have a cup of tea after school.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('have a cup of tea')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('surf the Net')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/15c53ab9a-3863-47f7-b11a-5e4fd68fe4a3.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-blue-200 flex-shrink-0" alt="surf the Net">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">surf the Net</p>
+                <p class="text-gray-500 text-2xl">сидеть в интернете</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I surf the Net after school.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('surf the Net')">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ EVENING ============ -->
+        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-3xl p-8 border-5 border-indigo-300">
+          <div class="text-center mb-8">
+            <div class="text-8xl mb-4">🌙</div>
+            <h3 class="text-4xl font-extrabold text-indigo-700">In the Evening</h3>
+            <p class="text-indigo-600 text-2xl mt-2">Вечером</p>
+          </div>
+          <div class="space-y-8 max-w-4xl mx-auto">
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('have dinner')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/13762fa32-54f4-4a85-826f-fdb13685547c.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-indigo-200 flex-shrink-0" alt="have dinner">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">have dinner</p>
+                <p class="text-gray-500 text-2xl">ужинать</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: We have dinner at 6:30.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('have dinner')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('do homework')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1e8366c93-c0e8-467d-a361-bf5cec9b32f5.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-indigo-200 flex-shrink-0" alt="do homework">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">do homework</p>
+                <p class="text-gray-500 text-2xl">делать домашнее задание</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I do my homework in the evening.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('do homework')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('watch TV')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1216145af-90c4-43fd-a3b0-b258c8b21b3e.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-indigo-200 flex-shrink-0" alt="watch TV">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">watch TV</p>
+                <p class="text-gray-500 text-2xl">смотреть телевизор</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I watch TV after dinner.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('watch TV')">🔊</button>
+            </div>
+            <div class="flex items-center gap-8 bg-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all cursor-pointer" onclick="speakPhrase('go to bed')">
+              <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/17d4dedaa-1361-441c-91bd-fe3480814568.png" class="w-48 h-48 rounded-2xl object-cover shadow-lg border-3 border-indigo-200 flex-shrink-0" alt="go to bed">
+              <div class="flex-1">
+                <p class="font-extrabold text-4xl text-gray-800">go to bed</p>
+                <p class="text-gray-500 text-2xl">ложиться спать</p>
+                <p class="text-gray-400 text-lg mt-2">📝 <em>Example: I go to bed at 10 o'clock.</em></p>
+              </div>
+              <button class="text-blue-500 hover:text-blue-700 text-5xl flex-shrink-0" onclick="event.stopPropagation(); speakPhrase('go to bed')">🔊</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Vocabulary Quiz -->
+      <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-8 border-4 border-purple-300">
+        <h3 class="text-3xl font-extrabold text-purple-700 mb-6">🎯 Quick Quiz: Match the Activity!</h3>
+        <div id="vocabQuiz" class="space-y-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="vocabQuizOptions"></div>
+          <div id="vocabQuizResult" class="text-center text-2xl font-bold mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: TELLING TIME -->
+    <section id="section-time" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-blue-700 mb-6 flex items-center gap-4">
+        🕐 Telling Time <span class="text-lg font-normal text-gray-500 bg-blue-100 px-4 py-2 rounded-full">Как сказать время</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-8 border-4 border-green-300 mb-8">
+        <h3 class="text-3xl font-extrabold text-green-700 mb-4">💡 Как сказать время по-английски?</h3>
+        <div class="bg-white rounded-xl p-6 shadow-lg text-xl leading-relaxed space-y-4">
+          <p>📌 В английском языке время говорят двумя способами. Самый простой — <strong>цифры подряд</strong>:</p>
+          <div class="bg-blue-50 rounded-xl p-4">
+            <p class="text-2xl font-bold">7:15 → seven fifteen</p>
+            <p class="text-gray-600 text-lg">Но в учебнике мы учим <strong>классический способ</strong>:</p>
+          </div>
+          
+          <div class="grid md:grid-cols-2 gap-6 mt-6">
+            <div class="bg-blue-100 rounded-xl p-5">
+              <p class="text-3xl font-extrabold text-blue-700 mb-3">🔵 o'clock</p>
+              <p class="text-lg mb-2"><strong>Используем:</strong> когда минут = 0</p>
+              <p class="text-2xl font-bold">7:00 → seven o'clock</p>
+              <p class="text-2xl font-bold">12:00 → twelve o'clock</p>
+              <p class="text-gray-600 text-lg mt-2">📝 <em>What time is it? — It's seven o'clock.</em></p>
+            </div>
+            <div class="bg-green-100 rounded-xl p-5">
+              <p class="text-3xl font-extrabold text-green-700 mb-3">🟢 quarter past</p>
+              <p class="text-lg mb-2"><strong>Используем:</strong> когда минут = 15</p>
+              <p class="text-2xl font-bold">6:15 → quarter past six</p>
+              <p class="text-2xl font-bold">11:15 → quarter past eleven</p>
+              <p class="text-gray-600 text-lg mt-2">📝 <em>"quarter" = четверть часа = 15 минут</em></p>
+            </div>
+            <div class="bg-yellow-100 rounded-xl p-5">
+              <p class="text-3xl font-extrabold text-yellow-700 mb-3">🟡 half past</p>
+              <p class="text-lg mb-2"><strong>Используем:</strong> когда минут = 30</p>
+              <p class="text-2xl font-bold">3:30 → half past three</p>
+              <p class="text-2xl font-bold">8:30 → half past eight</p>
+              <p class="text-gray-600 text-lg mt-2">📝 <em>"half" = половина часа = 30 минут</em></p>
+            </div>
+            <div class="bg-red-100 rounded-xl p-5">
+              <p class="text-3xl font-extrabold text-red-700 mb-3">🔴 quarter to</p>
+              <p class="text-lg mb-2"><strong>Используем:</strong> когда минут = 45</p>
+              <p class="text-2xl font-bold">9:45 → quarter to ten</p>
+              <p class="text-2xl font-bold">5:45 → quarter to six</p>
+              <p class="text-gray-600 text-lg mt-2">📝 <em>"to" = "до" — без четверти следующий час!</em></p>
+            </div>
+          </div>
+
+          <div class="bg-purple-50 rounded-xl p-5 mt-4">
+            <p class="text-2xl font-extrabold text-purple-700 mb-3">❓ Как спросить время?</p>
+            <ul class="ml-6 mt-2 space-y-1 text-xl text-gray-700">
+              <li>• <strong>What time is it, please?</strong> — Который час, пожалуйста?</li>
+              <li>• <strong>Have you got the time, please?</strong> — У вас есть время?</li>
+              <li>• <strong>Excuse me, what's the time, please?</strong> — Извините, который час?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Rules -->
+      <div class="grid md:grid-cols-2 gap-8 mb-10">
+        <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-4 border-green-300">
+          <h3 class="text-2xl font-extrabold text-green-700 mb-6">📏 Time Rules</h3>
+          <div class="space-y-4">
+            <div class="flex items-center gap-6 bg-white rounded-xl p-5 shadow-lg">
+              <span class="text-5xl">🔵</span>
+              <div>
+                <p class="font-extrabold text-2xl">o'clock</p>
+                <p class="text-gray-500 text-xl">ровно (7:00 → seven o'clock)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-6 bg-white rounded-xl p-5 shadow-lg">
+              <span class="text-5xl">🟢</span>
+              <div>
+                <p class="font-extrabold text-2xl">quarter past</p>
+                <p class="text-gray-500 text-xl">четверть после (6:15 → quarter past six)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-6 bg-white rounded-xl p-5 shadow-lg">
+              <span class="text-5xl">🟡</span>
+              <div>
+                <p class="font-extrabold text-2xl">half past</p>
+                <p class="text-gray-500 text-xl">половина после (3:30 → half past three)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-6 bg-white rounded-xl p-5 shadow-lg">
+              <span class="text-5xl">🔴</span>
+              <div>
+                <p class="font-extrabold text-2xl">quarter to</p>
+                <p class="text-gray-500 text-xl">без четверти (9:45 → quarter to ten)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border-4 border-blue-300">
+          <h3 class="text-2xl font-extrabold text-blue-700 mb-6">🕐 How to Ask & Tell Time</h3>
+          <div class="space-y-4">
+            <div class="bg-white rounded-xl p-5 shadow-lg">
+              <p class="font-extrabold text-2xl text-blue-600">❓ Asking:</p>
+              <ul class="ml-6 mt-3 space-y-2 text-xl text-gray-700">
+                <li>• What time is it, please?</li>
+                <li>• Have you got the time, please?</li>
+                <li>• Excuse me, what's the time, please?</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 shadow-lg">
+              <p class="font-extrabold text-2xl text-green-600">✅ Telling:</p>
+              <ul class="ml-6 mt-3 space-y-2 text-xl text-gray-700">
+                <li>• It's five o'clock.</li>
+                <li>• It's half past five.</li>
+                <li>• It's quarter past six.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clock Images -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+        <div class="text-center">
+          <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/184f10f14-aaad-4507-9f08-e21b551e7838.png" class="w-full rounded-2xl shadow-xl clock-face" alt="clock">
+          <p class="font-extrabold text-2xl mt-3 text-blue-700">12 o'clock</p>
+        </div>
+        <div class="text-center">
+          <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1a1c5f9a7-ada4-4221-a34b-dbc330f4408a.png" class="w-full rounded-2xl shadow-xl clock-face" alt="clock">
+          <p class="font-extrabold text-2xl mt-3 text-green-700">3 o'clock</p>
+        </div>
+        <div class="text-center">
+          <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/155562db9-72e0-468f-897c-20be7329e1da.png" class="w-full rounded-2xl shadow-xl clock-face" alt="clock">
+          <p class="font-extrabold text-xl mt-3 text-yellow-700">7:15<br>quarter past seven</p>
+        </div>
+        <div class="text-center">
+          <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1776e3c6e-8f6c-4f61-9955-afd905c81afd.png" class="w-full rounded-2xl shadow-xl clock-face" alt="clock">
+          <p class="font-extrabold text-xl mt-3 text-red-700">9:45<br>quarter to ten</p>
+        </div>
+      </div>
+
+      <!-- Interactive Clock Game -->
+      <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 border-4 border-blue-300">
+        <h3 class="text-3xl font-extrabold text-blue-700 mb-6">⏰ What Time Is It?</h3>
+        <div id="clockGame" class="text-center">
+          <div class="inline-block bg-white rounded-full p-6 shadow-2xl mb-6">
+            <canvas id="clockCanvas" width="280" height="280"></canvas>
+          </div>
+          <div id="clockQuestion" class="text-3xl font-extrabold text-gray-700 mb-6">What time is it?</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto" id="clockOptions"></div>
+          <div id="clockResult" class="text-2xl font-bold mt-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: READING -->
+    <section id="section-reading" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-green-700 mb-6 flex items-center gap-4">
+        📖 Reading: Lara Croft <span class="text-lg font-normal text-gray-500 bg-green-100 px-4 py-2 rounded-full">Reading Comprehension</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-6 border-4 border-green-300 mb-8">
+        <h3 class="text-2xl font-extrabold text-green-700 mb-4">💡 Задание 3: Reading (Чтение)</h3>
+        <div class="bg-white rounded-xl p-5 shadow-lg text-xl leading-relaxed">
+          <p class="mb-3">📌 <strong>Что нужно сделать:</strong></p>
+          <ul class="ml-6 mt-2 space-y-2 text-gray-700">
+            <li>1️⃣ <strong>Прочитай текст</strong> про Лару Крофт</li>
+            <li>2️⃣ <strong>Определи тип текста</strong> (текст описывает распорядок дня)</li>
+            <li>3️⃣ <strong>Проверь себя</strong> — ответь на вопросы ниже</li>
+          </ul>
+          <p class="mt-4 text-gray-600 text-lg">💡 <strong>Совет:</strong> Сначала прочитай текст целиком, потом читай ещё раз и ищи ответы на вопросы. Используй <strong>ключевые слова</strong> из вопросов, чтобы найти нужную информацию в тексте!</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 mb-10">
+        <div class="md:col-span-1">
+          <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border-4 border-purple-300 text-center">
+            <img src="https://image.qwenlm.ai/public_source/f9991aa1-df4b-416a-858d-aa690c548bb6/1ebc65e46-6905-4988-bb91-264bb38377a1.png" class="w-full max-w-[300px] mx-auto rounded-2xl shadow-2xl mb-6" alt="Lara Croft">
+            <h3 class="text-3xl font-extrabold text-purple-700">Lara Croft</h3>
+            <p class="text-gray-500 mt-2 text-xl">Archaeologist & Adventurer</p>
+            <div class="mt-6 bg-white rounded-xl p-5 text-left shadow-lg">
+              <p class="text-xl text-gray-600">Beautiful, strong archaeologist who fights robots and does acrobatics all day!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-2">
+          <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-4 border-green-300">
+            <h3 class="text-2xl font-extrabold text-green-700 mb-6">📝 Lara's Daily Routine</h3>
+            <div class="bg-white rounded-xl p-6 shadow-lg space-y-4 text-2xl leading-relaxed">
+              <div class="border-l-4 border-yellow-400 pl-6">
+                <p class="font-extrabold text-yellow-700 mb-2 text-2xl">In the morning...</p>
+                <p>Lara always gets <span class="bg-yellow-200 px-2 rounded font-bold">1</span> at 7 o'clock, and gets dressed. Then, she <span class="bg-yellow-200 px-2 rounded font-bold">2</span> jogging and works out in her gym — and all this before breakfast! Lara <span class="bg-yellow-200 px-2 rounded font-bold">3</span> a big breakfast at about quarter to nine, then she <span class="bg-yellow-200 px-2 rounded font-bold">4</span> goes shopping or works <span class="bg-yellow-200 px-2 rounded font-bold">5</span> her computer for a while.</p>
+              </div>
+              <div class="border-l-4 border-blue-400 pl-6">
+                <p class="font-extrabold text-blue-700 mb-2 text-2xl">In the afternoon...</p>
+                <p>Lara usually eats lunch at about quarter past one. Her father John <span class="bg-blue-200 px-2 rounded font-bold">6</span> visits her and they have a <span class="bg-blue-200 px-2 rounded font-bold">7</span> of tea and talk about work together.</p>
+              </div>
+              <div class="border-l-4 border-indigo-400 pl-6">
+                <p class="font-extrabold text-indigo-700 mb-2 text-2xl">In the evening...</p>
+                <p>Before dinner, Lara usually practises kickboxing. She eats dinner at about half <span class="bg-indigo-200 px-2 rounded font-bold">8</span> six. Then, she relaxes. She reads a book or <span class="bg-indigo-200 px-2 rounded font-bold">9</span> TV. She never <span class="bg-indigo-200 px-2 rounded font-bold">10</span> to bed really late because she's usually very busy the next day! It's not easy being an action hero!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fill in gaps exercise -->
+      <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-8 border-4 border-green-300 mb-8">
+        <h3 class="text-3xl font-extrabold text-green-700 mb-6">✏️ Fill in the Gaps (Exercise 4)</h3>
+        <p class="text-gray-600 mb-6 text-xl">Words: <strong>past, on, goes, cup, up, has, watches, goes, never, surf</strong></p>
+        <div id="fillGaps" class="space-y-4">
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>Lara always gets</span>
+            <input type="text" data-answer="up" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>at 7 o'clock.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>Then, she</span>
+            <input type="text" data-answer="goes" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>jogging and works out in her gym.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>Lara</span>
+            <input type="text" data-answer="has" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>a big breakfast at about quarter to nine.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>then she</span>
+            <input type="text" data-answer="sometimes" class="border-3 border-green-300 rounded-xl px-4 py-2 w-40 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>goes shopping or works</span>
+            <input type="text" data-answer="on" class="border-3 border-green-300 rounded-xl px-4 py-2 w-24 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>her computer.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>Her father John</span>
+            <input type="text" data-answer="often" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>visits her and they have a</span>
+            <input type="text" data-answer="cup" class="border-3 border-green-300 rounded-xl px-4 py-2 w-24 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>of tea.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>She eats dinner at about half</span>
+            <input type="text" data-answer="past" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>six.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>She reads a book or</span>
+            <input type="text" data-answer="watches" class="border-3 border-green-300 rounded-xl px-4 py-2 w-36 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>TV.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-2xl">
+            <span>She never</span>
+            <input type="text" data-answer="goes" class="border-3 border-green-300 rounded-xl px-4 py-2 w-32 text-center font-extrabold text-xl focus:border-green-500 focus:outline-none" placeholder="?">
+            <span>to bed really late.</span>
+            <button onclick="checkGap(this)" class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 btn-animate text-lg font-bold">✓</button>
+          </div>
+        </div>
+        <div id="fillGapsResult" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+
+      <div class="bg-gradient-to-r from-teal-50 to-cyan-50 rounded-2xl p-8 border-4 border-teal-300">
+        <h3 class="text-3xl font-extrabold text-teal-700 mb-6">🤔 Comprehension Questions</h3>
+        <div id="comprehensionQuiz" class="space-y-6"></div>
+        <div id="comprehensionResult" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: GRAMMAR -->
+    <section id="section-grammar" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-orange-700 mb-6 flex items-center gap-4">
+        ✏️ Grammar <span class="text-lg font-normal text-gray-500 bg-orange-100 px-4 py-2 rounded-full">Adverbs of Frequency</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-8 border-4 border-orange-300 mb-8">
+        <h3 class="text-3xl font-extrabold text-orange-700 mb-4">💡 Задание 5: Adverbs of Frequency (Наречия частотности)</h3>
+        <div class="bg-white rounded-xl p-6 shadow-lg text-xl leading-relaxed space-y-4">
+          <p>📌 <strong>Наречия частотности</strong> показывают, <strong>как часто</strong> мы что-то делаем. Они отвечают на вопрос <strong>"How often?"</strong> (Как часто?).</p>
+          
+          <p class="font-extrabold text-2xl text-orange-700 mt-4">📍 Где стоят в предложении?</p>
+          <ul class="ml-6 mt-2 space-y-2 text-gray-700">
+            <li>✅ <strong>Перед основным глаголом:</strong> I <strong class="text-red-500">always</strong> <u>get up</u> at 7.</li>
+            <li>✅ <strong>После глагола "to be":</strong> She <u>is</u> <strong class="text-green-500">never</strong> late.</li>
+          </ul>
+
+          <p class="font-extrabold text-2xl text-orange-700 mt-4">📍 Порядок от 100% до 0%:</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-red-50 via-yellow-50 to-green-50 rounded-2xl p-8 border-4 border-orange-300 mb-10">
+        <h3 class="text-2xl font-extrabold text-orange-700 mb-6 text-center">📊 Adverbs of Frequency Scale</h3>
+        <div class="flex items-center justify-between gap-3 overflow-x-auto pb-3">
+          <div class="text-center min-w-[130px]">
+            <div class="bg-red-500 text-white font-extrabold px-5 py-4 rounded-xl text-2xl shadow-lg">always</div>
+            <p class="text-lg mt-2 text-gray-600 font-bold">100%</p>
+            <p class="text-base text-gray-500">всегда</p>
+          </div>
+          <div class="text-center min-w-[130px]">
+            <div class="bg-orange-500 text-white font-extrabold px-5 py-4 rounded-xl text-2xl shadow-lg">usually</div>
+            <p class="text-lg mt-2 text-gray-600 font-bold">80%</p>
+            <p class="text-base text-gray-500">обычно</p>
+          </div>
+          <div class="text-center min-w-[130px]">
+            <div class="bg-yellow-500 text-white font-extrabold px-5 py-4 rounded-xl text-2xl shadow-lg">often</div>
+            <p class="text-lg mt-2 text-gray-600 font-bold">60%</p>
+            <p class="text-base text-gray-500">часто</p>
+          </div>
+          <div class="text-center min-w-[130px]">
+            <div class="bg-lime-500 text-white font-extrabold px-5 py-4 rounded-xl text-2xl shadow-lg">sometimes</div>
+            <p class="text-lg mt-2 text-gray-600 font-bold">40%</p>
+            <p class="text-base text-gray-500">иногда</p>
+          </div>
+          <div class="text-center min-w-[130px]">
+            <div class="bg-green-500 text-white font-extrabold px-5 py-4 rounded-xl text-2xl shadow-lg">never</div>
+            <p class="text-lg mt-2 text-gray-600 font-bold">0%</p>
+            <p class="text-base text-gray-500">никогда</p>
+          </div>
+        </div>
+        <div class="mt-6 bg-white rounded-xl p-6 text-center shadow-lg">
+          <p class="text-gray-700 font-extrabold text-xl">📍 Position: Before the main verb (but after "to be")</p>
+          <p class="text-gray-500 mt-2 text-xl">I <strong class="text-red-500 text-2xl">always</strong> play football on Saturdays. | John is <strong class="text-green-500 text-2xl">never</strong> late.</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-8 border-4 border-orange-300 mb-8">
+        <h3 class="text-3xl font-extrabold text-orange-700 mb-6">📝 Exercise 1: Place the Adverb</h3>
+        <p class="text-gray-600 mb-6 text-xl">Put the adverb in the correct place in each sentence.</p>
+        <div id="adverbExercise1" class="space-y-4"></div>
+        <div id="adverbResult1" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+
+      <!-- Prepositions of Time -->
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 border-4 border-blue-300 mb-8">
+        <h3 class="text-3xl font-extrabold text-blue-700 mb-6">⏰ Prepositions of Time</h3>
+        <div class="bg-white rounded-xl p-6 shadow-lg mb-6">
+          <p class="text-xl mb-4">📌 <strong>Предлоги времени</strong> показывают, <strong>когда</strong> что-то происходит:</p>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-red-50 rounded-xl p-5 text-center border-2 border-red-200">
+              <div class="text-5xl font-extrabold text-red-500 mb-3">at</div>
+              <p class="text-gray-600 text-xl font-bold">Точное время</p>
+              <p class="text-gray-500 text-lg">+ time / noon / midnight / night</p>
+              <div class="mt-3 bg-white rounded-lg p-3 text-lg space-y-1">
+                <p>🕐 at 7 o'clock</p>
+                <p>☀️ at noon</p>
+                <p>🌑 at midnight</p>
+                <p>🌙 at night</p>
+              </div>
+            </div>
+            <div class="bg-green-50 rounded-xl p-5 text-center border-2 border-green-200">
+              <div class="text-5xl font-extrabold text-green-500 mb-3">in</div>
+              <p class="text-gray-600 text-xl font-bold">Части дня / месяцы / годы</p>
+              <p class="text-gray-500 text-lg">+ the morning/afternoon/evening</p>
+              <div class="mt-3 bg-white rounded-lg p-3 text-lg space-y-1">
+                <p>🌅 in the morning</p>
+                <p>☀️ in the afternoon</p>
+                <p>🌆 in the evening</p>
+              </div>
+            </div>
+            <div class="bg-blue-50 rounded-xl p-5 text-center border-2 border-blue-200">
+              <div class="text-5xl font-extrabold text-blue-500 mb-3">on</div>
+              <p class="text-gray-600 text-xl font-bold">Дни / даты</p>
+              <p class="text-gray-500 text-lg">+ days / dates</p>
+              <div class="mt-3 bg-white rounded-lg p-3 text-lg space-y-1">
+                <p>📅 on Monday</p>
+                <p>📅 on Saturdays</p>
+                <p>📅 on 1st May</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-8 border-4 border-indigo-300">
+        <h3 class="text-3xl font-extrabold text-indigo-700 mb-6">📝 Exercise 7: Complete with at, in, on</h3>
+        <div id="prepositionsExercise" class="grid md:grid-cols-2 gap-4"></div>
+        <div id="prepositionsResult" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: GAMES -->
+    <section id="section-games" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-pink-700 mb-6 flex items-center gap-4">
+        🎮 Game Zone <span class="text-lg font-normal text-gray-500 bg-pink-100 px-4 py-2 rounded-full">10 Games to Master Vocabulary!</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-2xl p-6 border-4 border-pink-300 mb-8">
+        <h3 class="text-2xl font-extrabold text-pink-700 mb-4">💡 Как играть?</h3>
+        <p class="text-xl text-gray-700">Выбери любую игру и прокачай свои знания! Каждая игра тренирует разные навыки: <strong>память, скорость, грамматику и лексику</strong>. Чем больше игр пройдёшь — тем выше будет твой рейтинг! 🏆</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <button onclick="startGame(1)" class="bg-gradient-to-br from-red-400 to-red-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🃏</div>
+          <div class="text-xl">Memory Cards</div>
+        </button>
+        <button onclick="startGame(2)" class="bg-gradient-to-br from-blue-400 to-blue-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🔤</div>
+          <div class="text-xl">Word Scramble</div>
+        </button>
+        <button onclick="startGame(3)" class="bg-gradient-to-br from-green-400 to-green-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🎯</div>
+          <div class="text-xl">Match Pairs</div>
+        </button>
+        <button onclick="startGame(4)" class="bg-gradient-to-br from-purple-400 to-purple-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">⚡</div>
+          <div class="text-xl">Speed Quiz</div>
+        </button>
+        <button onclick="startGame(5)" class="bg-gradient-to-br from-yellow-400 to-yellow-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🧩</div>
+          <div class="text-xl">Sentence Builder</div>
+        </button>
+        <button onclick="startGame(6)" class="bg-gradient-to-br from-pink-400 to-pink-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🎲</div>
+          <div class="text-xl">True or False</div>
+        </button>
+        <button onclick="startGame(7)" class="bg-gradient-to-br from-teal-400 to-teal-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">⏱️</div>
+          <div class="text-xl">Time Challenge</div>
+        </button>
+        <button onclick="startGame(8)" class="bg-gradient-to-br from-indigo-400 to-indigo-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🎨</div>
+          <div class="text-xl">Category Sort</div>
+        </button>
+        <button onclick="startGame(9)" class="bg-gradient-to-br from-cyan-400 to-cyan-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🔍</div>
+          <div class="text-xl">Find the Odd One</div>
+        </button>
+        <button onclick="startGame(10)" class="bg-gradient-to-br from-amber-400 to-amber-600 text-white font-extrabold p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 btn-animate">
+          <div class="text-5xl mb-2">🎭</div>
+          <div class="text-xl">Act It Out!</div>
+        </button>
+      </div>
+
+      <div id="gameArea" class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-2xl p-8 border-4 border-pink-300 min-h-[400px]">
+        <div class="text-center text-gray-500 text-2xl py-20">
+          <div class="text-8xl mb-6">🎮</div>
+          <p>Choose a game above to start playing!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: VPR TASKS -->
+    <section id="section-vpr" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-red-700 mb-6 flex items-center gap-4">
+        📝 ВПР Practice <span class="text-lg font-normal text-gray-500 bg-red-100 px-4 py-2 rounded-full">Exam Format Tasks</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-6 border-4 border-red-300 mb-8">
+        <h3 class="text-2xl font-extrabold text-red-700 mb-4">💡 Что такое ВПР?</h3>
+        <div class="bg-white rounded-xl p-5 shadow-lg text-xl leading-relaxed">
+          <p class="mb-3">📌 <strong>ВПР (Всероссийская проверочная работа)</strong> — это итоговая контрольная работа, которую пишут все ученики в конце года. Она проверяет, что ты <strong>знаешь и умеешь</strong> по английскому языку.</p>
+          <p class="text-gray-600 text-lg"> <strong>Задания включают:</strong> чтение, грамматику, лексику и письмо. Тренируйся здесь — и ВПР будет лёгким!</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-8 border-4 border-red-300 mb-8">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-red-500 text-white font-extrabold w-14 h-14 rounded-full flex items-center justify-center text-2xl">1</span>
+          <h3 class="text-3xl font-extrabold text-red-700">Задание 1: Чтение</h3>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-lg mb-6">
+          <p class="text-xl leading-relaxed text-gray-700">
+            <strong>Прочитайте текст и отметьте, являются ли утверждения верными (True), неверными (False) или в тексте об этом не сказано (Not stated).</strong>
+          </p>
+          <div class="mt-6 bg-gray-50 rounded-lg p-6">
+            <p class="text-xl text-gray-700 leading-relaxed">
+              <em>"My name is Tony Stark and I have a very busy routine. I get up at seven o'clock every day. I usually have breakfast at half past seven. I never go jogging in the morning because I don't like running. I go to school at quarter past eight. In the afternoon, I often do the shopping with my mum. I sometimes surf the Net after school. In the evening, I always do my homework before dinner. I never go to bed after midnight because I need to wake up early."</em>
+            </p>
+          </div>
+        </div>
+        <div id="vprTask1" class="space-y-4"></div>
+        <div id="vprResult1" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+
+      <div class="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-2xl p-8 border-4 border-orange-300 mb-8">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-orange-500 text-white font-extrabold w-14 h-14 rounded-full flex items-center justify-center text-2xl">2</span>
+          <h3 class="text-3xl font-extrabold text-orange-700">Задание 2: Грамматика</h3>
+        </div>
+        <p class="text-gray-600 mb-6 text-xl">Выберите правильный вариант ответа (A, B, C или D).</p>
+        <div id="vprTask2" class="space-y-6"></div>
+        <div id="vprResult2" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+
+      <div class="bg-gradient-to-r from-yellow-50 to-green-50 rounded-2xl p-8 border-4 border-yellow-300 mb-8">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-yellow-500 text-white font-extrabold w-14 h-14 rounded-full flex items-center justify-center text-2xl">3</span>
+          <h3 class="text-3xl font-extrabold text-yellow-700">Задание 3: Лексика</h3>
+        </div>
+        <p class="text-gray-600 mb-6 text-xl">Вставьте пропущенное слово. Используйте слова из рамки.</p>
+        <div class="bg-yellow-100 rounded-lg p-4 mb-6 flex flex-wrap gap-3 justify-center">
+          <span class="bg-white px-4 py-2 rounded-full font-extrabold text-xl text-yellow-700 shadow-lg">breakfast</span>
+          <span class="bg-white px-4 py-2 rounded-full font-extrabold text-xl text-yellow-700 shadow-lg">homework</span>
+          <span class="bg-white px-4 py-2 rounded-full font-extrabold text-xl text-yellow-700 shadow-lg">lunch</span>
+          <span class="bg-white px-4 py-2 rounded-full font-extrabold text-xl text-yellow-700 shadow-lg">dinner</span>
+          <span class="bg-white px-4 py-2 rounded-full font-extrabold text-xl text-yellow-700 shadow-lg">jogging</span>
+        </div>
+        <div id="vprTask3" class="space-y-4"></div>
+        <div id="vprResult3" class="text-center text-2xl font-bold mt-6"></div>
+      </div>
+
+      <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-8 border-4 border-green-300">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-green-500 text-white font-extrabold w-14 h-14 rounded-full flex items-center justify-center text-2xl">4</span>
+          <h3 class="text-3xl font-extrabold text-green-700">Задание 4: Письмо</h3>
+        </div>
+        <p class="text-gray-600 mb-6 text-xl">Напишите ответ на письмо друга (60-80 слов).</p>
+        <div class="bg-white rounded-xl p-6 shadow-lg">
+          <div class="bg-blue-50 rounded-lg p-6 mb-6 border-l-4 border-blue-400">
+            <p class="text-xl text-gray-700 italic">
+              "Hi! My name is Alex. I'm from London. I get up at 6:30 and go jogging every morning. I have breakfast at 7:30 and go to school at 8:00. What about you? What's your daily routine? Write back soon!"
+            </p>
+          </div>
+          <textarea id="vprWriting" class="w-full h-48 border-3 border-green-300 rounded-xl p-6 text-xl focus:border-green-500 focus:outline-none resize-none" placeholder="Write your reply here..."></textarea>
+          <div class="flex justify-between items-center mt-4">
+            <span class="text-gray-500 text-xl" id="wordCount">0 / 60-80 words</span>
+            <button onclick="checkVPRWriting()" class="bg-green-500 text-white px-8 py-3 rounded-xl font-extrabold text-xl hover:bg-green-600 btn-animate">Проверить ✓</button>
+          </div>
+          <div id="vprWritingResult" class="text-center text-2xl font-bold mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: HOMEWORK -->
+    <section id="section-homework" class="section-hidden">
+      <h2 class="text-4xl font-extrabold text-indigo-700 mb-6 flex items-center gap-4">
+        📋 Homework <span class="text-lg font-normal text-gray-500 bg-indigo-100 px-4 py-2 rounded-full">3 Levels of Difficulty</span>
+      </h2>
+
+      <!-- Explanation Box -->
+      <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6 border-4 border-indigo-300 mb-8">
+        <h3 class="text-2xl font-extrabold text-indigo-700 mb-4">💡 Как выполнять домашнее задание?</h3>
+        <div class="bg-white rounded-xl p-5 shadow-lg text-xl leading-relaxed">
+          <p class="mb-3">📌 Выбери уровень сложности, который тебе подходит:</p>
+          <ul class="ml-6 mt-2 space-y-2 text-gray-700">
+            <li>⭐ <strong>Level 1 (Easy)</strong> — если ты только начал учить тему</li>
+            <li>⭐⭐ <strong>Level 2 (Medium)</strong> — если ты уже хорошо знаешь материал</li>
+            <li>⭐⭐⭐ <strong>Level 3 (Hard)</strong> — если хочешь挑战 себя!</li>
+          </ul>
+          <p class="mt-4 text-gray-600 text-lg">💡 <strong>Совет:</strong> Начни с лёгкого уровня и постепенно переходи к более сложным!</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-4 border-green-400 mb-8">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-green-500 text-white font-extrabold px-4 py-2 rounded-xl text-2xl">⭐</span>
+          <h3 class="text-3xl font-extrabold text-green-700">Level 1: Easy (Легкий)</h3>
+          <span class="bg-green-200 text-green-800 font-bold px-4 py-2 rounded-full text-lg">Basic</span>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-green-700 mb-4">Задание 1: Match the words</h4>
+            <p class="text-gray-600 mb-4 text-xl">Соедините слова с переводом.</p>
+            <div id="hwEasy1" class="grid grid-cols-2 gap-4"></div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-green-700 mb-4">Задание 2: Complete the sentences</h4>
+            <p class="text-gray-600 mb-4 text-xl">Вставьте: get up, have breakfast, go to school, do homework, go to bed</p>
+            <div id="hwEasy2" class="space-y-3"></div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-green-700 mb-4">Задание 3: Write the time</h4>
+            <p class="text-gray-600 mb-4 text-xl">Напишите время словами (напр.: 7:00 = seven o'clock)</p>
+            <div id="hwEasy3" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-2xl p-8 border-4 border-yellow-400 mb-8">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-yellow-500 text-white font-extrabold px-4 py-2 rounded-xl text-2xl">⭐⭐</span>
+          <h3 class="text-3xl font-extrabold text-yellow-700">Level 2: Medium (Средний)</h3>
+          <span class="bg-yellow-200 text-yellow-800 font-bold px-4 py-2 rounded-full text-lg">Intermediate</span>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-yellow-700 mb-4">Задание 1: Adverbs of Frequency</h4>
+            <p class="text-gray-600 mb-4 text-xl">Расположите adverbs от 0% до 100%.</p>
+            <div id="hwMedium1" class="flex flex-wrap gap-3"></div>
+            <div id="hwMedium1Check" class="mt-4"></div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-yellow-700 mb-4">Задание 2: Prepositions</h4>
+            <p class="text-gray-600 mb-4 text-xl">Вставьте at, in или on.</p>
+            <div id="hwMedium2" class="space-y-3"></div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-yellow-700 mb-4">Задание 3: Write sentences</h4>
+            <p class="text-gray-600 mb-4 text-xl">Составьте предложения с adverbs of frequency.</p>
+            <div id="hwMedium3" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-2xl p-8 border-4 border-red-400">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="bg-red-500 text-white font-extrabold px-4 py-2 rounded-xl text-2xl">⭐⭐⭐</span>
+          <h3 class="text-3xl font-extrabold text-red-700">Level 3: Hard (Сложный)</h3>
+          <span class="bg-red-200 text-red-800 font-bold px-4 py-2 rounded-full text-lg">Advanced</span>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-red-700 mb-4">Задание 1: Error Correction</h4>
+            <p class="text-gray-600 mb-4 text-xl">Найдите и исправьте ошибки в предложениях.</p>
+            <div id="hwHard1" class="space-y-4"></div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-red-700 mb-4">Задание 2: Write a paragraph</h4>
+            <p class="text-gray-600 mb-4 text-xl">Напишите 8-10 предложений о своём распорядке дня, используя все adverbs of frequency.</p>
+            <textarea class="w-full h-40 border-3 border-red-300 rounded-xl p-6 text-xl focus:border-red-500 focus:outline-none resize-none" placeholder="Write about your daily routine..."></textarea>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-lg">
+            <h4 class="font-extrabold text-2xl text-red-700 mb-4">Задание 3: Interview</h4>
+            <p class="text-gray-600 mb-4 text-xl">Задайте 5 вопросов другу о его распорядке дня и запишите ответы.</p>
+            <div class="space-y-3" id="hwHard3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-white/60 mt-6 pb-4 text-lg">
+    <p>Spotlight 5 • Unit 6a: Wake Up! 🌅 Interactive Learning Platform</p>
+  </footer>
+</div>
+
+<div id="confettiContainer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+<script>
+let totalScore = 0;
+let streak = 0;
+let currentGame = 0;
+
+function addScore(points) {
+  totalScore += points;
+  streak++;
+  document.getElementById('totalScore').textContent = totalScore;
+  document.getElementById('streakCount').textContent = streak;
+  updateLevel();
+}
+
+function resetStreak() {
+  streak = 0;
+  document.getElementById('streakCount').textContent = streak;
+}
+
+function updateLevel() {
+  const el = document.getElementById('playerLevel');
+  if (totalScore >= 100) el.textContent = '🏆 Master';
+  else if (totalScore >= 70) el.textContent = '🌟 Expert';
+  else if (totalScore >= 40) el.textContent = '📚 Advanced';
+  else if (totalScore >= 20) el.textContent = '📖 Intermediate';
+  else el.textContent = '🌱 Beginner';
+}
+
+function showConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.top = '100vh';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    piece.style.width = Math.random() * 12 + 8 + 'px';
+    piece.style.height = Math.random() * 12 + 8 + 'px';
+    piece.style.animation = `confetti ${Math.random() * 2 + 1}s ease-out forwards`;
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 3000);
+  }
+}
+
+function speakPhrase(text) {
+  if ('speechSynthesis' in window) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.8;
+    speechSynthesis.speak(utterance);
+  }
+}
+
+function showSection(sectionId) {
+  document.querySelectorAll('main > section').forEach(s => {
+    s.classList.remove('section-visible');
+    s.classList.add('section-hidden');
+  });
+  const target = document.getElementById('section-' + sectionId);
+  target.classList.remove('section-hidden');
+  target.classList.add('section-visible');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.section === sectionId) btn.classList.add('active');
+  });
+
+  if (sectionId === 'time') initClockGame();
+  if (sectionId === 'reading') initComprehensionQuiz();
+  if (sectionId === 'grammar') { initAdverbExercise1(); initPrepositionsExercise(); }
+  if (sectionId === 'vpr') { initVPRTask1(); initVPRTask2(); initVPRTask3(); }
+  if (sectionId === 'homework') { initHomeworkEasy(); initHomeworkMedium(); initHomeworkHard(); }
+  if (sectionId === 'vocab') initVocabQuiz();
+}
+
+// ==================== VOCABULARY QUIZ ====================
+function initVocabQuiz() {
+  const vocab = [
+    { en: 'get up', ru: 'просыпаться' },
+    { en: 'go jogging', ru: 'заниматься бегом' },
+    { en: 'have breakfast', ru: 'завтракать' },
+    { en: 'go to school', ru: 'идти в школу' },
+    { en: 'have lunch', ru: 'обедать' },
+    { en: 'do the shopping', ru: 'делать покупки' },
+    { en: 'have a cup of tea', ru: 'пить чай' },
+    { en: 'surf the Net', ru: 'сидеть в интернете' },
+    { en: 'have dinner', ru: 'ужинать' },
+    { en: 'do homework', ru: 'делать домашнее задание' },
+    { en: 'watch TV', ru: 'смотреть телевизор' },
+    { en: 'go to bed', ru: 'ложиться спать' }
+  ];
+
+  const container = document.getElementById('vocabQuizOptions');
+  container.innerHTML = '';
+  const shuffled = [...vocab].sort(() => Math.random() - 0.5).slice(0, 8);
+  const correct = shuffled[Math.floor(Math.random() * shuffled.length)];
+
+  const question = document.createElement('div');
+  question.className = 'col-span-2 md:col-span-4 text-center mb-4';
+  question.innerHTML = `<p class="text-2xl font-extrabold text-purple-700">Как переводится: <span class="text-3xl text-purple-900">"${correct.en}"</span>?</p>`;
+  container.appendChild(question);
+
+  const options = [...shuffled].sort(() => Math.random() - 0.5).slice(0, 4);
+  if (!options.includes(correct)) options[0] = correct;
+
+  options.sort(() => Math.random() - 0.5).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'bg-white border-3 border-purple-200 rounded-xl p-5 text-2xl font-bold hover:border-purple-500 hover:bg-purple-50 transition-all btn-animate';
+    btn.textContent = opt.ru;
+    btn.onclick = () => {
+      if (opt.ru === correct.ru) {
+        btn.classList.add('correct');
+        addScore(5);
+        showConfetti();
+        document.getElementById('vocabQuizResult').innerHTML = `<span class="text-green-600">✅ Correct! +5 points</span>`;
+        setTimeout(initVocabQuiz, 1500);
+      } else {
+        btn.classList.add('wrong');
+        btn.classList.add('shake');
+        resetStreak();
+        document.getElementById('vocabQuizResult').innerHTML = `<span class="text-red-600">❌ Try again!</span>`;
+        setTimeout(() => {
+          btn.classList.remove('wrong', 'shake');
+          document.getElementById('vocabQuizResult').innerHTML = '';
+        }, 1000);
+      }
+    };
+    container.appendChild(btn);
+  });
+}
+
+// ==================== CLOCK GAME ====================
+let clockGameActive = false;
+let currentClockTime = null;
+
+function initClockGame() {
+  clockGameActive = true;
+  generateClockQuestion();
+}
+
+function generateClockQuestion() {
+  const hours = Math.floor(Math.random() * 12) + 1;
+  const minutesOptions = [0, 15, 30, 45];
+  const minutes = minutesOptions[Math.floor(Math.random() * minutesOptions.length)];
+
+  currentClockTime = { hours, minutes };
+  drawClock(hours, minutes);
+
+  const question = document.getElementById('clockQuestion');
+  question.textContent = `What time is it?`;
+
+  const correctAnswer = getTimeText(hours, minutes);
+  const options = [correctAnswer];
+
+  while (options.length < 4) {
+    const h = Math.floor(Math.random() * 12) + 1;
+    const m = minutesOptions[Math.floor(Math.random() * minutesOptions.length)];
+    const text = getTimeText(h, m);
+    if (!options.includes(text)) options.push(text);
+  }
+
+  options.sort(() => Math.random() - 0.5);
+
+  const container = document.getElementById('clockOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'bg-white border-3 border-blue-200 rounded-xl p-4 text-2xl font-bold hover:border-blue-500 hover:bg-blue-50 transition-all btn-animate';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      if (opt === correctAnswer) {
+        btn.classList.add('correct');
+        addScore(10);
+        showConfetti();
+        document.getElementById('clockResult').innerHTML = `<span class="text-green-600">✅ Correct! +10 points</span>`;
+        setTimeout(() => {
+          document.getElementById('clockResult').innerHTML = '';
+          generateClockQuestion();
+        }, 1500);
+      } else {
+        btn.classList.add('wrong');
+        btn.classList.add('shake');
+        resetStreak();
+        document.getElementById('clockResult').innerHTML = `<span class="text-red-600">❌ It's ${correctAnswer}</span>`;
+        setTimeout(() => {
+          btn.classList.remove('wrong', 'shake');
+          document.getElementById('clockResult').innerHTML = '';
+          generateClockQuestion();
+        }, 2000);
+      }
+    };
+    container.appendChild(btn);
+  });
+}
+
+function getTimeText(hours, minutes) {
+  const hourNames = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+  if (minutes === 0) return `${hourNames[hours]} o'clock`;
+  if (minutes === 15) {
+    const nextHour = hours % 12 + 1;
+    return `quarter past ${hourNames[hours]}`;
+  }
+  if (minutes === 30) return `half past ${hourNames[hours]}`;
+  if (minutes === 45) {
+    const nextHour = hours % 12 + 1;
+    return `quarter to ${hourNames[nextHour]}`;
+  }
+  return `${hourNames[hours]}:${minutes < 10 ? '0' + minutes : minutes}`;
+}
+
+function drawClock(hours, minutes) {
+  const canvas = document.getElementById('clockCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 140, cy = 140, r = 110;
+
+  ctx.clearRect(0, 0, 280, 280);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1f2937';
+  ctx.font = 'bold 24px Nunito';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const x = cx + (r - 20) * Math.cos(angle);
+    const y = cy + (r - 20) * Math.sin(angle);
+    ctx.fillText(i, x, y);
+  }
+
+  for (let i = 0; i < 60; i++) {
+    const angle = (i * 6 - 90) * Math.PI / 180;
+    const innerR = i % 5 === 0 ? r - 8 : r - 5;
+    ctx.beginPath();
+    ctx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
+    ctx.lineTo(cx + (r - 2) * Math.cos(angle), cy + (r - 2) * Math.sin(angle));
+    ctx.strokeStyle = i % 5 === 0 ? '#1f2937' : '#d1d5db';
+    ctx.lineWidth = i % 5 === 0 ? 3 : 1;
+    ctx.stroke();
+  }
+
+  const hourAngle = ((hours % 12) * 30 + minutes * 0.5 - 90) * Math.PI / 180;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + 55 * Math.cos(hourAngle), cy + 55 * Math.sin(hourAngle));
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  const minAngle = (minutes * 6 - 90) * Math.PI / 180;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + 85 * Math.cos(minAngle), cy + 85 * Math.sin(minAngle));
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+}
+
+// ==================== FILL GAPS ====================
+function checkGap(btn) {
+  const input = btn.previousElementSibling;
+  const answer = input.dataset.answer.toLowerCase().trim();
+  const userAnswer = input.value.toLowerCase().trim();
+
+  if (userAnswer === answer) {
+    input.classList.add('correct');
+    input.classList.remove('border-green-300');
+    input.style.borderColor = '#10b981';
+    input.disabled = true;
+    btn.style.display = 'none';
+    addScore(3);
+  } else {
+    input.classList.add('wrong');
+    input.classList.add('shake');
+    setTimeout(() => {
+      input.classList.remove('wrong', 'shake');
+    }, 1000);
+    resetStreak();
+  }
+}
+
+// ==================== COMPREHENSION QUIZ ====================
+function initComprehensionQuiz() {
+  const questions = [
+    { q: 'What time does Lara get up?', options: ['6 o\'clock', '7 o\'clock', '8 o\'clock', '9 o\'clock'], correct: 1 },
+    { q: 'What does Lara do before breakfast?', options: ['She goes shopping', 'She jogs and works out', 'She surfs the Net', 'She watches TV'], correct: 1 },
+    { q: 'Who visits Lara in the afternoon?', options: ['Her mother', 'Her friend', 'Her father John', 'Her brother'], correct: 2 },
+    { q: 'What does Lara do before dinner?', options: ['She reads a book', 'She watches TV', 'She practises kickboxing', 'She goes shopping'], correct: 2 },
+    { q: 'Does Lara go to bed really late?', options: ['Yes, always', 'Yes, sometimes', 'No, never', 'Not stated'], correct: 2 }
+  ];
+
+  const container = document.getElementById('comprehensionQuiz');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'bg-white rounded-xl p-6 shadow-lg';
+    div.innerHTML = `<p class="font-extrabold text-2xl mb-4">${qi + 1}. ${q.q}</p><div class="grid grid-cols-2 gap-3" id="cq${qi}"></div>`;
+    container.appendChild(div);
+
+    const optsDiv = div.querySelector(`#cq${qi}`);
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-gray-50 border-3 border-gray-200 rounded-xl p-4 text-left hover:border-blue-400 hover:bg-blue-50 transition-all btn-animate text-xl';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = optsDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (oi === q.correct) {
+          btn.classList.add('correct');
+          addScore(5);
+          showConfetti();
+        } else {
+          btn.classList.add('wrong');
+          allBtns[q.correct].classList.add('correct');
+          resetStreak();
+        }
+      };
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+// ==================== GRAMMAR EXERCISES ====================
+function initAdverbExercise1() {
+  const sentences = [
+    { sentence: 'I ___ play football on Saturdays.', answer: 'always', options: ['always', 'never', 'sometimes'] },
+    { sentence: 'She ___ goes to bed after midnight.', answer: 'never', options: ['always', 'never', 'often'] },
+    { sentence: 'He ___ does homework before dinner.', answer: 'usually', options: ['sometimes', 'usually', 'never'] },
+    { sentence: 'We ___ watch TV in the evening.', answer: 'often', options: ['always', 'often', 'never'] },
+    { sentence: 'They ___ go jogging in the morning.', answer: 'sometimes', options: ['sometimes', 'never', 'always'] }
+  ];
+
+  const container = document.getElementById('adverbExercise1');
+  container.innerHTML = '';
+
+  sentences.forEach((s, si) => {
+    const div = document.createElement('div');
+    div.className = 'flex flex-wrap items-center gap-3 bg-white rounded-xl p-5 shadow-lg';
+    const parts = s.sentence.split('___');
+    div.innerHTML = `<span class="text-2xl">${parts[0]}</span>`;
+
+    const selectDiv = document.createElement('div');
+    selectDiv.className = 'flex gap-2';
+    s.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'border-3 border-orange-200 rounded-xl px-5 py-2 font-extrabold text-xl hover:border-orange-500 hover:bg-orange-50 transition-all btn-animate';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = selectDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (opt === s.answer) {
+          btn.classList.add('correct');
+          addScore(3);
+        } else {
+          btn.classList.add('wrong');
+          resetStreak();
+          allBtns.forEach(b => { if (b.textContent === s.answer) b.classList.add('correct'); });
+        }
+      };
+      selectDiv.appendChild(btn);
+    });
+    div.appendChild(selectDiv);
+    div.innerHTML += `<span class="text-2xl">${parts[1]}</span>`;
+    container.appendChild(div);
+  });
+}
+
+function initPrepositionsExercise() {
+  const exercises = [
+    { sentence: '___ 7 o\'clock', answer: 'at' },
+    { sentence: '___ the morning', answer: 'in' },
+    { sentence: '___ Saturday', answer: 'on' },
+    { sentence: '___ noon', answer: 'at' },
+    { sentence: '___ the afternoon', answer: 'in' },
+    { sentence: '___ night', answer: 'at' },
+    { sentence: '___ midnight', answer: 'at' },
+    { sentence: '___ Mondays', answer: 'on' }
+  ];
+
+  const container = document.getElementById('prepositionsExercise');
+  container.innerHTML = '';
+
+  exercises.forEach((ex, ei) => {
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-3 bg-white rounded-xl p-5 shadow-lg';
+    const btns = ['at', 'in', 'on'];
+    div.innerHTML = `<span class="font-extrabold text-2xl min-w-[180px]">${ex.sentence}</span>`;
+
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'flex gap-2';
+    btns.forEach(btn => {
+      const b = document.createElement('button');
+      b.className = 'border-3 border-indigo-200 rounded-xl px-6 py-2 font-extrabold text-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all btn-animate';
+      b.textContent = btn;
+      b.onclick = () => {
+        const allBtns = btnGroup.querySelectorAll('button');
+        allBtns.forEach(ab => ab.disabled = true);
+        if (btn === ex.answer) {
+          b.classList.add('correct');
+          addScore(2);
+        } else {
+          b.classList.add('wrong');
+          resetStreak();
+          allBtns.forEach(ab => { if (ab.textContent === ex.answer) ab.classList.add('correct'); });
+        }
+      };
+      btnGroup.appendChild(b);
+    });
+    div.appendChild(btnGroup);
+    container.appendChild(div);
+  });
+}
+
+// ==================== GAMES ====================
+function startGame(gameNum) {
+  currentGame = gameNum;
+  const area = document.getElementById('gameArea');
+
+  switch (gameNum) {
+    case 1: gameMemoryCards(area); break;
+    case 2: gameWordScramble(area); break;
+    case 3: gameMatchPairs(area); break;
+    case 4: gameSpeedQuiz(area); break;
+    case 5: gameSentenceBuilder(area); break;
+    case 6: gameTrueFalse(area); break;
+    case 7: gameTimeChallenge(area); break;
+    case 8: gameCategorySort(area); break;
+    case 9: gameOddOneOut(area); break;
+    case 10: gameActItOut(area); break;
+  }
+}
+
+// Game 1: Memory Cards - BIG CARDS
+function gameMemoryCards(area) {
+  const pairs = [
+    { en: 'get up', ru: 'просыпаться' },
+    { en: 'go jogging', ru: 'заниматься бегом' },
+    { en: 'have breakfast', ru: 'завтракать' },
+    { en: 'go to school', ru: 'идти в школу' },
+    { en: 'have lunch', ru: 'обедать' },
+    { en: 'do homework', ru: 'делать ДЗ' },
+    { en: 'watch TV', ru: 'смотреть ТВ' },
+    { en: 'go to bed', ru: 'ложиться спать' }
+  ];
+
+  let cards = [];
+  pairs.forEach((p, i) => {
+    cards.push({ id: i, text: p.en, pairId: i, type: 'en' });
+    cards.push({ id: i, text: p.ru, pairId: i, type: 'ru' });
+  });
+  cards.sort(() => Math.random() - 0.5);
+
+  let flipped = [];
+  let matched = 0;
+  let moves = 0;
+
+  area.innerHTML = `
+    <div class="text-center mb-6">
+      <h3 class="text-3xl font-extrabold text-pink-700">🃏 Memory Cards</h3>
+      <p class="text-gray-600 text-xl mt-2">Найди все пары! Moves: <span id="memoryMoves">0</span> | Pairs: <span id="memoryPairs">0</span>/8</p>
+    </div>
+    <div class="grid grid-cols-4 gap-5 max-w-4xl mx-auto" id="memoryGrid"></div>
+    <div id="memoryResult" class="text-center text-2xl font-bold mt-6"></div>
+  `;
+
+  const grid = document.getElementById('memoryGrid');
+  cards.forEach((card, ci) => {
+    const cardEl = document.createElement('div');
+    cardEl.className = 'game-card cursor-pointer';
+    cardEl.style.height = '180px';
+    cardEl.innerHTML = `
+      <div class="game-card-inner relative w-full h-full" data-id="${ci}" data-pair="${card.pairId}">
+        <div class="game-card-front absolute inset-0 bg-gradient-to-br from-pink-400 to-purple-500 rounded-2xl flex items-center justify-center text-6xl shadow-xl">❓</div>
+        <div class="game-card-back absolute inset-0 bg-white rounded-2xl flex items-center justify-center p-4 text-center font-extrabold text-2xl shadow-xl border-4 border-pink-200">${card.text}</div>
+      </div>
+    `;
+    cardEl.onclick = () => {
+      if (flipped.length >= 2 || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+      cardEl.classList.add('flipped');
+      flipped.push({ el: cardEl, pairId: card.pairId, ci });
+
+      if (flipped.length === 2) {
+        moves++;
+        document.getElementById('memoryMoves').textContent = moves;
+
+        if (flipped[0].pairId === flipped[1].pairId && flipped[0].ci !== flipped[1].ci) {
+          flipped[0].el.classList.add('matched');
+          flipped[1].el.classList.add('matched');
+          matched++;
+          document.getElementById('memoryPairs').textContent = matched;
+          addScore(5);
+          flipped = [];
+
+          if (matched === 8) {
+            showConfetti();
+            document.getElementById('memoryResult').innerHTML = `<span class="text-green-600">🎉 All pairs found in ${moves} moves!</span>`;
+          }
+        } else {
+          setTimeout(() => {
+            flipped[0].el.classList.remove('flipped');
+            flipped[1].el.classList.remove('flipped');
+            flipped = [];
+          }, 1000);
+        }
+      }
+    };
+    grid.appendChild(cardEl);
+  });
+}
+
+// Game 2: Word Scramble
+function gameWordScramble(area) {
+  const words = ['jogging', 'breakfast', 'homework', 'shopping', 'afternoon', 'sometimes', 'quarter', 'usually', 'midnight', 'kitchen'];
+
+  function newWord() {
+    const word = words[Math.floor(Math.random() * words.length)];
+    const scrambled = word.split('').sort(() => Math.random() - 0.5).join('');
+
+    area.innerHTML = `
+      <div class="text-center mb-8">
+        <h3 class="text-3xl font-extrabold text-blue-700">🔤 Word Scramble</h3>
+        <p class="text-gray-600 text-xl mb-6">Расставь буквы в правильном порядке!</p>
+        <div class="flex justify-center gap-3 mb-8 flex-wrap" id="scrambleLetters"></div>
+        <div class="flex justify-center gap-3 mb-8 flex-wrap" id="scrambleAnswer"></div>
+        <button onclick="checkScramble('${word}')" class="bg-blue-500 text-white px-10 py-4 rounded-xl font-extrabold text-2xl hover:bg-blue-600 btn-animate">Check ✓</button>
+        <button onclick="gameWordScramble(document.getElementById('gameArea'))" class="bg-gray-300 text-gray-700 px-6 py-4 rounded-xl font-bold text-xl hover:bg-gray-400 btn-animate ml-3">New Word</button>
+        <div id="scrambleResult" class="text-2xl font-bold mt-6"></div>
+      </div>
+    `;
+
+    const lettersDiv = document.getElementById('scrambleLetters');
+    scrambled.split('').forEach((letter, li) => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-blue-100 border-3 border-blue-300 rounded-xl w-16 h-16 text-3xl font-extrabold hover:bg-blue-200 transition-all btn-animate';
+      btn.textContent = letter;
+      btn.onclick = () => {
+        btn.style.visibility = 'hidden';
+        const answerDiv = document.getElementById('scrambleAnswer');
+        const span = document.createElement('button');
+        span.className = 'bg-white border-3 border-purple-300 rounded-xl w-16 h-16 text-3xl font-extrabold hover:bg-red-50 transition-all';
+        span.textContent = letter;
+        span.onclick = () => {
+          btn.style.visibility = 'visible';
+          span.remove();
+        };
+        answerDiv.appendChild(span);
+      };
+      lettersDiv.appendChild(btn);
+    });
+  }
+
+  newWord();
+  window.checkScramble = function(correctWord) {
+    const answerDiv = document.getElementById('scrambleAnswer');
+    const userAnswer = Array.from(answerDiv.querySelectorAll('button')).map(b => b.textContent).join('');
+    if (userAnswer === correctWord) {
+      document.getElementById('scrambleResult').innerHTML = `<span class="text-green-600">✅ Correct! +10 points</span>`;
+      addScore(10);
+      showConfetti();
+      setTimeout(() => newWord(), 1500);
+    } else {
+      document.getElementById('scrambleResult').innerHTML = `<span class="text-red-600">❌ Try again! Answer: ${correctWord}</span>`;
+      resetStreak();
+    }
+  };
+}
+
+// Game 3: Match Pairs - BIG CARDS
+function gameMatchPairs(area) {
+  const pairs = [
+    { left: 'get up', right: 'просыпаться' },
+    { left: 'go jogging', right: 'заниматься бегом' },
+    { left: 'have breakfast', right: 'завтракать' },
+    { left: 'have lunch', right: 'обедать' },
+    { left: 'have dinner', right: 'ужинать' },
+    { left: 'go to bed', right: 'ложиться спать' }
+  ];
+
+  const leftItems = [...pairs].sort(() => Math.random() - 0.5);
+  const rightItems = [...pairs].sort(() => Math.random() - 0.5);
+
+  let selectedLeft = null;
+  let matchedCount = 0;
+
+  area.innerHTML = `
+    <div class="text-center mb-6">
+      <h3 class="text-3xl font-extrabold text-green-700">🎯 Match Pairs</h3>
+      <p class="text-gray-600 text-xl mt-2">Соедини английское слово с переводом! Matched: <span id="matchCount">0</span>/6</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      <div id="matchLeft" class="space-y-5"></div>
+      <div id="matchRight" class="space-y-5"></div>
+    </div>
+    <div id="matchResult" class="text-center text-2xl font-bold mt-6"></div>
+  `;
+
+  const leftDiv = document.getElementById('matchLeft');
+  const rightDiv = document.getElementById('matchRight');
+
+  leftItems.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-full bg-blue-100 border-4 border-blue-300 rounded-2xl p-6 text-3xl font-extrabold hover:border-blue-500 hover:bg-blue-200 transition-all btn-animate text-left';
+    btn.textContent = item.left;
+    btn.dataset.pair = item.left;
+    btn.onclick = () => {
+      if (btn.classList.contains('matched')) return;
+      leftDiv.querySelectorAll('button').forEach(b => b.classList.remove('ring-4', 'ring-blue-400'));
+      btn.classList.add('ring-4', 'ring-blue-400');
+      selectedLeft = item.left;
+    };
+    leftDiv.appendChild(btn);
+  });
+
+  rightItems.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-full bg-green-100 border-4 border-green-300 rounded-2xl p-6 text-3xl font-extrabold hover:border-green-500 hover:bg-green-200 transition-all btn-animate text-right';
+    btn.textContent = item.right;
+    btn.dataset.pair = item.left;
+    btn.onclick = () => {
+      if (!selectedLeft || btn.classList.contains('matched')) return;
+      if (item.left === selectedLeft) {
+        btn.classList.add('correct', 'matched');
+        leftDiv.querySelectorAll('button').forEach(b => {
+          if (b.dataset.pair === selectedLeft) { b.classList.add('correct', 'matched'); b.classList.remove('ring-4', 'ring-blue-400'); }
+        });
+        matchedCount++;
+        document.getElementById('matchCount').textContent = matchedCount;
+        addScore(5);
+        selectedLeft = null;
+
+        if (matchedCount === 6) {
+          showConfetti();
+          document.getElementById('matchResult').innerHTML = `<span class="text-green-600">🎉 All pairs matched!</span>`;
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.classList.add('shake');
+        setTimeout(() => { btn.classList.remove('wrong', 'shake'); }, 800);
+        resetStreak();
+      }
+    };
+    rightDiv.appendChild(btn);
+  });
+}
+
+// Game 4: Speed Quiz
+function gameSpeedQuiz(area) {
+  const questions = [
+    { q: 'What time is 7:00?', options: ['seven o\'clock', 'half past seven', 'quarter past seven'], correct: 0 },
+    { q: 'What time is 3:30?', options: ['three o\'clock', 'half past three', 'quarter past three'], correct: 1 },
+    { q: 'What time is 6:15?', options: ['quarter to six', 'half past six', 'quarter past six'], correct: 2 },
+    { q: 'What time is 9:45?', options: ['quarter to ten', 'quarter past nine', 'half past nine'], correct: 0 },
+    { q: 'She ___ gets up at 7.', options: ['never', 'always', 'sometimes'], correct: 1 },
+    { q: 'I ___ eat meat.', options: ['always', 'never', 'often'], correct: 1 },
+    { q: 'He ___ does his homework.', options: ['usually', 'at', 'in'], correct: 0 },
+    { q: '___ the morning', options: ['At', 'In', 'On'], correct: 1 },
+    { q: '___ 7 o\'clock', options: ['In', 'On', 'At'], correct: 2 },
+    { q: '___ Saturday', options: ['In', 'At', 'On'], correct: 2 }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+  let timeLeft = 60;
+  let timerInterval;
+
+  function showQuestion() {
+    if (currentQ >= questions.length) {
+      clearInterval(timerInterval);
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">🏆</div>
+          <h3 class="text-4xl font-extrabold text-purple-700">Speed Quiz Complete!</h3>
+          <p class="text-3xl mt-3">Score: ${score}/${questions.length}</p>
+          <button onclick="gameSpeedQuiz(document.getElementById('gameArea'))" class="mt-6 bg-purple-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-purple-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const q = questions[currentQ];
+    area.innerHTML = `
+      <div class="text-center">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-3xl font-extrabold text-purple-700">⚡ Speed Quiz</h3>
+          <div class="text-3xl font-extrabold ${timeLeft <= 10 ? 'text-red-500' : 'text-gray-700'}">⏱️ ${timeLeft}s</div>
+        </div>
+        <div class="bg-purple-100 rounded-full h-4 mb-8 overflow-hidden">
+          <div class="bg-purple-500 h-full progress-bar" style="width: ${(currentQ / questions.length) * 100}%"></div>
+        </div>
+        <p class="text-3xl font-extrabold mb-8">${currentQ + 1}. ${q.q}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto" id="speedOptions"></div>
+      </div>
+    `;
+
+    const optsDiv = document.getElementById('speedOptions');
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-white border-3 border-purple-200 rounded-xl p-5 text-2xl font-extrabold hover:border-purple-500 hover:bg-purple-50 transition-all btn-animate';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = optsDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (oi === q.correct) {
+          btn.classList.add('correct');
+          score++;
+          addScore(5);
+        } else {
+          btn.classList.add('wrong');
+          allBtns[q.correct].classList.add('correct');
+          resetStreak();
+        }
+        currentQ++;
+        setTimeout(showQuestion, 1000);
+      };
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const timerEl = document.querySelector('#gameArea .text-red-500, #gameArea .text-gray-700');
+    if (timerEl) timerEl.textContent = `⏱️ ${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      currentQ = questions.length;
+      showQuestion();
+    }
+  }, 1000);
+
+  showQuestion();
+}
+
+// Game 5: Sentence Builder
+function gameSentenceBuilder(area) {
+  const sentences = [
+    { words: ['I', 'usually', 'get', 'up', 'at', 'seven', 'o\'clock'], correct: 'I usually get up at seven o\'clock' },
+    { words: ['She', 'often', 'has', 'lunch', 'at', 'half', 'past', 'one'], correct: 'She often has lunch at half past one' },
+    { words: ['He', 'never', 'goes', 'to', 'bed', 'after', 'midnight'], correct: 'He never goes to bed after midnight' },
+    { words: ['They', 'sometimes', 'do', 'the', 'shopping', 'in', 'the', 'afternoon'], correct: 'They sometimes do the shopping in the afternoon' }
+  ];
+
+  let currentSentence = 0;
+  let builtWords = [];
+
+  function showSentence() {
+    if (currentSentence >= sentences.length) {
+      showConfetti();
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">🎉</div>
+          <h3 class="text-4xl font-extrabold text-yellow-700">All Sentences Built!</h3>
+          <button onclick="startGame(5)" class="mt-6 bg-yellow-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-yellow-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const s = sentences[currentSentence];
+    const shuffled = [...s.words].sort(() => Math.random() - 0.5);
+    builtWords = [];
+
+    area.innerHTML = `
+      <div class="text-center">
+        <h3 class="text-3xl font-extrabold text-yellow-700 mb-3">🧩 Sentence Builder</h3>
+        <p class="text-gray-600 text-xl mb-6">Составь предложение! Sentence ${currentSentence + 1}/${sentences.length}</p>
+        <div class="bg-yellow-100 rounded-xl p-6 mb-6 min-h-[80px] flex flex-wrap gap-3 justify-center items-center" id="sentenceBuilt">
+          <span class="text-gray-400 italic text-xl">Click words to build the sentence...</span>
+        </div>
+        <div class="flex flex-wrap gap-3 justify-center mb-8" id="sentenceWords"></div>
+        <div class="flex justify-center gap-4">
+          <button onclick="checkSentence()" class="bg-green-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-green-600 btn-animate">Check ✓</button>
+          <button onclick="resetSentence()" class="bg-gray-300 text-gray-700 px-6 py-4 rounded-xl font-bold text-xl hover:bg-gray-400 btn-animate">Reset</button>
+        </div>
+        <div id="sentenceResult" class="text-2xl font-bold mt-6"></div>
+      </div>
+    `;
+
+    const wordsDiv = document.getElementById('sentenceWords');
+    shuffled.forEach((word, wi) => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-white border-3 border-yellow-300 rounded-xl px-6 py-3 text-2xl font-extrabold hover:border-yellow-500 hover:bg-yellow-50 transition-all btn-animate';
+      btn.textContent = word;
+      btn.onclick = () => {
+        btn.style.visibility = 'hidden';
+        builtWords.push(word);
+        updateBuiltSentence();
+      };
+      wordsDiv.appendChild(btn);
+    });
+  }
+
+  function updateBuiltSentence() {
+    const builtDiv = document.getElementById('sentenceBuilt');
+    if (builtWords.length === 0) {
+      builtDiv.innerHTML = '<span class="text-gray-400 italic text-xl">Click words to build the sentence...</span>';
+    } else {
+      builtDiv.innerHTML = builtWords.map((w, i) =>
+        `<button onclick="removeWord(${i})" class="bg-yellow-200 border-3 border-yellow-400 rounded-xl px-4 py-2 font-extrabold text-xl hover:bg-red-100 transition-all">${w}</button>`
+      ).join('');
+    }
+  }
+
+  window.removeWord = function(index) {
+    builtWords.splice(index, 1);
+    updateBuiltSentence();
+    const wordsDiv = document.getElementById('sentenceWords');
+    wordsDiv.querySelectorAll('button').forEach(btn => {
+      if (btn.style.visibility === 'hidden' && builtWords.filter(w => w === btn.textContent).length < [...sentences[currentSentence].words].filter(w => w === btn.textContent).length) {
+        btn.style.visibility = 'visible';
+      }
+    });
+  };
+
+  window.checkSentence = function() {
+    const userSentence = builtWords.join(' ');
+    const correct = sentences[currentSentence].correct;
+    if (userSentence === correct) {
+      document.getElementById('sentenceResult').innerHTML = `<span class="text-green-600">✅ Perfect! +10 points</span>`;
+      addScore(10);
+      showConfetti();
+      currentSentence++;
+      setTimeout(showSentence, 1500);
+    } else {
+      document.getElementById('sentenceResult').innerHTML = `<span class="text-red-600">❌ Try again!</span>`;
+      resetStreak();
+    }
+  };
+
+  window.resetSentence = function() {
+    builtWords = [];
+    showSentence();
+  };
+
+  showSentence();
+}
+
+// Game 6: True or False
+function gameTrueFalse(area) {
+  const statements = [
+    { text: 'Lara gets up at 8 o\'clock.', answer: false },
+    { text: 'Lara goes jogging before breakfast.', answer: true },
+    { text: 'Lara never has breakfast.', answer: false },
+    { text: 'Her father John visits her in the afternoon.', answer: true },
+    { text: 'Lara always goes to bed after midnight.', answer: false },
+    { text: '"Always" means 100%.', answer: true },
+    { text: '"Never" means 50%.', answer: false },
+    { text: 'We use "at" with times.', answer: true },
+    { text: 'We use "on" with the morning.', answer: false },
+    { text: 'We use "in" with days.', answer: false }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+
+  function showStatement() {
+    if (currentQ >= statements.length) {
+      showConfetti();
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">🎲</div>
+          <h3 class="text-4xl font-extrabold text-pink-700">True or False Complete!</h3>
+          <p class="text-3xl mt-3">Score: ${score}/${statements.length}</p>
+          <button onclick="startGame(6)" class="mt-6 bg-pink-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-pink-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const s = statements[currentQ];
+    area.innerHTML = `
+      <div class="text-center max-w-3xl mx-auto">
+        <h3 class="text-3xl font-extrabold text-pink-700 mb-3">🎲 True or False</h3>
+        <p class="text-gray-600 text-xl mb-8">Statement ${currentQ + 1}/${statements.length}</p>
+        <div class="bg-white rounded-2xl p-10 shadow-2xl mb-8">
+          <p class="text-3xl font-extrabold text-gray-800">"${s.text}"</p>
+        </div>
+        <div class="flex justify-center gap-6">
+          <button onclick="answerTF(true, ${s.answer})" class="bg-green-500 text-white px-12 py-5 rounded-2xl text-3xl font-extrabold hover:bg-green-600 btn-animate shadow-xl">✅ TRUE</button>
+          <button onclick="answerTF(false, ${s.answer})" class="bg-red-500 text-white px-12 py-5 rounded-2xl text-3xl font-extrabold hover:bg-red-600 btn-animate shadow-xl">❌ FALSE</button>
+        </div>
+        <div id="tfResult" class="text-2xl font-bold mt-6"></div>
+      </div>
+    `;
+  }
+
+  window.answerTF = function(userAnswer, correctAnswer) {
+    if (userAnswer === correctAnswer) {
+      score++;
+      addScore(5);
+      document.getElementById('tfResult').innerHTML = `<span class="text-green-600">✅ Correct!</span>`;
+      showConfetti();
+    } else {
+      document.getElementById('tfResult').innerHTML = `<span class="text-red-600">❌ Wrong! Answer: ${correctAnswer ? 'TRUE' : 'FALSE'}</span>`;
+      resetStreak();
+    }
+    currentQ++;
+    setTimeout(showStatement, 1500);
+  };
+
+  showStatement();
+}
+
+// Game 7: Time Challenge
+function gameTimeChallenge(area) {
+  const challenges = [
+    { task: 'What time is it?', hint: '7:00', answer: 'seven o\'clock' },
+    { task: 'What time is it?', hint: '3:30', answer: 'half past three' },
+    { task: 'What time is it?', hint: '6:15', answer: 'quarter past six' },
+    { task: 'What time is it?', hint: '9:45', answer: 'quarter to ten' },
+    { task: 'Translate: просыпаться', hint: '', answer: 'get up' },
+    { task: 'Translate: завтракать', hint: '', answer: 'have breakfast' },
+    { task: 'Translate: делать домашнее задание', hint: '', answer: 'do homework' },
+    { task: 'What does "always" mean? (0-100%)', hint: '', answer: '100' },
+    { task: 'What does "never" mean? (0-100%)', hint: '', answer: '0' },
+    { task: 'Preposition: ___ the morning', hint: '', answer: 'in' }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+  let timeLeft = 120;
+  let timerInterval;
+
+  function showChallenge() {
+    if (currentQ >= challenges.length || timeLeft <= 0) {
+      clearInterval(timerInterval);
+      showConfetti();
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">⏱️</div>
+          <h3 class="text-4xl font-extrabold text-teal-700">Time's Up!</h3>
+          <p class="text-3xl mt-3">Score: ${score}/${challenges.length}</p>
+          <button onclick="startGame(7)" class="mt-6 bg-teal-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-teal-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const c = challenges[currentQ];
+    area.innerHTML = `
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-3xl font-extrabold text-teal-700">⏱️ Time Challenge</h3>
+          <div class="text-3xl font-extrabold ${timeLeft <= 20 ? 'text-red-500' : 'text-teal-700'}">⏱️ ${timeLeft}s</div>
+        </div>
+        <div class="bg-teal-100 rounded-full h-4 mb-8 overflow-hidden">
+          <div class="bg-teal-500 h-full progress-bar" style="width: ${(currentQ / challenges.length) * 100}%"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-10 shadow-2xl mb-8">
+          <p class="text-3xl font-extrabold text-gray-800 mb-3">${c.task}</p>
+          ${c.hint ? `<p class="text-2xl text-teal-600 font-extrabold">${c.hint}</p>` : ''}
+        </div>
+        <input type="text" id="challengeInput" class="w-full border-3 border-teal-300 rounded-xl p-6 text-3xl text-center font-extrabold focus:border-teal-500 focus:outline-none mb-6" placeholder="Type your answer..." onkeypress="if(event.key==='Enter')checkChallenge()">
+        <button onclick="checkChallenge()" class="bg-teal-500 text-white px-10 py-4 rounded-xl font-extrabold text-2xl hover:bg-teal-600 btn-animate">Submit ✓</button>
+        <div id="challengeResult" class="text-2xl font-bold mt-6"></div>
+      </div>
+    `;
+
+    document.getElementById('challengeInput').focus();
+  }
+
+  window.checkChallenge = function() {
+    const input = document.getElementById('challengeInput');
+    const userAnswer = input.value.toLowerCase().trim();
+    const correct = challenges[currentQ].answer.toLowerCase();
+
+    if (userAnswer === correct) {
+      score++;
+      addScore(10);
+      document.getElementById('challengeResult').innerHTML = `<span class="text-green-600">✅ Correct! +10 points</span>`;
+      showConfetti();
+    } else {
+      document.getElementById('challengeResult').innerHTML = `<span class="text-red-600">❌ Answer: ${challenges[currentQ].answer}</span>`;
+      resetStreak();
+    }
+    currentQ++;
+    setTimeout(showChallenge, 1500);
+  };
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const timerEl = document.querySelector('#gameArea .text-red-500, #gameArea .text-teal-700');
+    if (timerEl && timeLeft > 0) timerEl.textContent = `⏱️ ${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      currentQ = challenges.length;
+      showChallenge();
+    }
+  }, 1000);
+
+  showChallenge();
+}
+
+// Game 8: Category Sort
+function gameCategorySort(area) {
+  const activities = [
+    { text: 'get up', category: 'morning' },
+    { text: 'go jogging', category: 'morning' },
+    { text: 'have breakfast', category: 'morning' },
+    { text: 'go to school', category: 'morning' },
+    { text: 'have lunch', category: 'afternoon' },
+    { text: 'do the shopping', category: 'afternoon' },
+    { text: 'have a cup of tea', category: 'afternoon' },
+    { text: 'surf the Net', category: 'afternoon' },
+    { text: 'have dinner', category: 'evening' },
+    { text: 'do homework', category: 'evening' },
+    { text: 'watch TV', category: 'evening' },
+    { text: 'go to bed', category: 'evening' }
+  ];
+
+  let sorted = [];
+  const shuffled = [...activities].sort(() => Math.random() - 0.5);
+
+  area.innerHTML = `
+    <div class="text-center mb-6">
+      <h3 class="text-3xl font-extrabold text-indigo-700">🎨 Category Sort</h3>
+      <p class="text-gray-600 text-xl mt-2">Перетащи активности в правильную колонку! Sorted: <span id="sortCount">0</span>/12</p>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center mb-8 min-h-[60px] bg-gray-100 rounded-xl p-4" id="sortPool"></div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-yellow-50 rounded-2xl p-6 border-4 border-yellow-300 min-h-[350px]" data-category="morning">
+        <h4 class="text-2xl font-extrabold text-yellow-700 text-center mb-4">🌅 Morning</h4>
+        <div class="space-y-3 sort-target"></div>
+      </div>
+      <div class="bg-blue-50 rounded-2xl p-6 border-4 border-blue-300 min-h-[350px]" data-category="afternoon">
+        <h4 class="text-2xl font-extrabold text-blue-700 text-center mb-4">☀️ Afternoon</h4>
+        <div class="space-y-3 sort-target"></div>
+      </div>
+      <div class="bg-indigo-50 rounded-2xl p-6 border-4 border-indigo-300 min-h-[350px]" data-category="evening">
+        <h4 class="text-2xl font-extrabold text-indigo-700 text-center mb-4">🌙 Evening</h4>
+        <div class="space-y-3 sort-target"></div>
+      </div>
+    </div>
+    <div id="sortResult" class="text-center text-2xl font-bold mt-6"></div>
+  `;
+
+  const pool = document.getElementById('sortPool');
+  shuffled.forEach((act, ai) => {
+    const btn = document.createElement('button');
+    btn.className = 'bg-white border-3 border-indigo-200 rounded-xl px-5 py-3 font-extrabold text-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all btn-animate';
+    btn.textContent = act.text;
+    btn.dataset.category = act.category;
+    btn.draggable = true;
+
+    btn.ondragstart = (e) => {
+      e.dataTransfer.setData('text/plain', ai);
+      btn.style.opacity = '0.5';
+    };
+    btn.ondragend = () => { btn.style.opacity = '1'; };
+
+    btn.onclick = () => {
+      if (btn.classList.contains('sorted')) return;
+      document.querySelectorAll('#sortPool button').forEach(b => b.classList.remove('ring-3', 'ring-indigo-400'));
+      btn.classList.add('ring-3', 'ring-indigo-400');
+      window.selectedSortItem = btn;
+    };
+
+    pool.appendChild(btn);
+  });
+
+  document.querySelectorAll('.sort-target').forEach(target => {
+    const col = target.parentElement;
+    col.onclick = () => {
+      if (!window.selectedSortItem) return;
+      const btn = window.selectedSortItem;
+      const correctCategory = btn.dataset.category;
+      const targetCategory = col.dataset.category;
+
+      if (correctCategory === targetCategory) {
+        btn.classList.remove('ring-3', 'ring-indigo-400');
+        btn.classList.add('correct', 'sorted');
+        btn.onclick = null;
+        target.appendChild(btn);
+        sorted.push(correctCategory);
+        document.getElementById('sortCount').textContent = sorted.length;
+        addScore(3);
+
+        if (sorted.length === 12) {
+          showConfetti();
+          document.getElementById('sortResult').innerHTML = `<span class="text-green-600">🎉 All sorted correctly!</span>`;
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.classList.add('shake');
+        setTimeout(() => { btn.classList.remove('wrong', 'shake'); }, 800);
+        resetStreak();
+      }
+      window.selectedSortItem = null;
+    };
+
+    col.ondragover = (e) => { e.preventDefault(); col.classList.add('drag-over'); };
+    col.ondragleave = () => { col.classList.remove('drag-over'); };
+    col.ondrop = (e) => {
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      const idx = e.dataTransfer.getData('text/plain');
+      const btn = pool.children[idx];
+      if (!btn || btn.classList.contains('sorted')) return;
+
+      const correctCategory = btn.dataset.category;
+      const targetCategory = col.dataset.category;
+
+      if (correctCategory === targetCategory) {
+        btn.classList.add('correct', 'sorted');
+        target.appendChild(btn);
+        sorted.push(correctCategory);
+        document.getElementById('sortCount').textContent = sorted.length;
+        addScore(3);
+
+        if (sorted.length === 12) {
+          showConfetti();
+          document.getElementById('sortResult').innerHTML = `<span class="text-green-600">🎉 All sorted correctly!</span>`;
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.classList.add('shake');
+        setTimeout(() => { btn.classList.remove('wrong', 'shake'); }, 800);
+        resetStreak();
+      }
+    };
+  });
+}
+
+// Game 9: Find the Odd One Out
+function gameOddOneOut(area) {
+  const sets = [
+    { group: ['get up', 'go jogging', 'have breakfast', 'watch TV'], odd: 'watch TV', reason: 'watch TV — это вечернее действие, остальные — утренние!' },
+    { group: ['have lunch', 'have dinner', 'have breakfast', 'go to school'], odd: 'go to school', reason: 'go to school — это не приём пищи!' },
+    { group: ['always', 'usually', 'often', 'quarter'], odd: 'quarter', reason: 'quarter — это время, остальные — наречия частотности!' },
+    { group: ['at', 'in', 'on', 'o\'clock'], odd: 'o\'clock', reason: 'o\'clock — это время, остальные — предлоги!' },
+    { group: ['do homework', 'watch TV', 'go to bed', 'have breakfast'], odd: 'have breakfast', reason: 'have breakfast — утреннее действие, остальные — вечерние!' }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+
+  function showQuestion() {
+    if (currentQ >= sets.length) {
+      showConfetti();
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">🔍</div>
+          <h3 class="text-4xl font-extrabold text-cyan-700">Find the Odd One Out Complete!</h3>
+          <p class="text-3xl mt-3">Score: ${score}/${sets.length}</p>
+          <button onclick="startGame(9)" class="mt-6 bg-cyan-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-cyan-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const set = sets[currentQ];
+    const shuffled = [...set.group].sort(() => Math.random() - 0.5);
+
+    area.innerHTML = `
+      <div class="text-center max-w-3xl mx-auto">
+        <h3 class="text-3xl font-extrabold text-cyan-700 mb-3">🔍 Find the Odd One Out</h3>
+        <p class="text-gray-600 text-xl mb-8">Какое слово лишнее? Найди и нажми!</p>
+        <div class="bg-white rounded-2xl p-8 shadow-2xl mb-8">
+          <p class="text-2xl text-gray-600 mb-6">Question ${currentQ + 1}/${sets.length}</p>
+          <div class="grid grid-cols-2 gap-4" id="oddOptions"></div>
+        </div>
+        <div id="oddResult" class="text-2xl font-bold mt-4"></div>
+      </div>
+    `;
+
+    const optsDiv = document.getElementById('oddOptions');
+    shuffled.forEach(word => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-white border-3 border-cyan-200 rounded-xl p-5 text-2xl font-extrabold hover:border-cyan-500 hover:bg-cyan-50 transition-all btn-animate';
+      btn.textContent = word;
+      btn.onclick = () => {
+        const allBtns = optsDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (word === set.odd) {
+          btn.classList.add('correct');
+          score++;
+          addScore(5);
+          document.getElementById('oddResult').innerHTML = `<span class="text-green-600">✅ Correct! ${set.reason}</span>`;
+          showConfetti();
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach(b => { if (b.textContent === set.odd) b.classList.add('correct'); });
+          document.getElementById('oddResult').innerHTML = `<span class="text-red-600">❌ Wrong! ${set.reason}</span>`;
+          resetStreak();
+        }
+        currentQ++;
+        setTimeout(showQuestion, 2500);
+      };
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  showQuestion();
+}
+
+// Game 10: Act It Out!
+function gameActItOut(area) {
+  const activities = [
+    { action: 'get up', emoji: '🛏️👆', hint: 'Вставай с кровати!' },
+    { action: 'go jogging', emoji: '🏃‍♂️💨', hint: 'Бегай!' },
+    { action: 'have breakfast', emoji: '🍳', hint: 'Ешь завтрак!' },
+    { action: 'go to school', emoji: '🎒', hint: 'Иди в школу!' },
+    { action: 'have lunch', emoji: '🍽️🥗', hint: 'Ешь обед!' },
+    { action: 'do the shopping', emoji: '🛒🛍️', hint: 'Делай покупки!' },
+    { action: 'have a cup of tea', emoji: '🍵', hint: 'Пей чай!' },
+    { action: 'surf the Net', emoji: '💻', hint: 'Сиди в интернете!' },
+    { action: 'have dinner', emoji: '🍝🥘', hint: 'Ужинай!' },
+    { action: 'do homework', emoji: '📚️', hint: 'Делай домашнее задание!' },
+    { action: 'watch TV', emoji: '📺', hint: 'Смотри телевизор!' },
+    { action: 'go to bed', emoji: '🛏️', hint: 'Ложись спать!' }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+
+  function showActivity() {
+    if (currentQ >= activities.length) {
+      showConfetti();
+      area.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-8xl mb-6">🎭</div>
+          <h3 class="text-4xl font-extrabold text-amber-700">Act It Out Complete!</h3>
+          <p class="text-3xl mt-3">Score: ${score}/${activities.length}</p>
+          <button onclick="startGame(10)" class="mt-6 bg-amber-500 text-white px-8 py-4 rounded-xl font-extrabold text-2xl hover:bg-amber-600 btn-animate">Play Again</button>
+        </div>
+      `;
+      return;
+    }
+
+    const act = activities[currentQ];
+
+    area.innerHTML = `
+      <div class="text-center max-w-3xl mx-auto">
+        <h3 class="text-3xl font-extrabold text-amber-700 mb-3">🎭 Act It Out!</h3>
+        <p class="text-gray-600 text-xl mb-8">Угадай действие по эмодзи!</p>
+        <div class="bg-white rounded-2xl p-10 shadow-2xl mb-8">
+          <div class="text-8xl mb-6">${act.emoji}</div>
+          <p class="text-2xl text-gray-600 mb-4">${act.hint}</p>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="actOptions"></div>
+        </div>
+        <div id="actResult" class="text-2xl font-bold mt-4"></div>
+      </div>
+    `;
+
+    const optsDiv = document.getElementById('actOptions');
+    const options = [act.action];
+    while (options.length < 6) {
+      const randomAct = activities[Math.floor(Math.random() * activities.length)].action;
+      if (!options.includes(randomAct)) options.push(randomAct);
+    }
+    options.sort(() => Math.random() - 0.5);
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-white border-3 border-amber-200 rounded-xl p-4 text-xl font-extrabold hover:border-amber-500 hover:bg-amber-50 transition-all btn-animate';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = optsDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (opt === act.action) {
+          btn.classList.add('correct');
+          score++;
+          addScore(5);
+          document.getElementById('actResult').innerHTML = `<span class="text-green-600">✅ Correct! It's "${act.action}"!</span>`;
+          showConfetti();
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach(b => { if (b.textContent === act.action) b.classList.add('correct'); });
+          document.getElementById('actResult').innerHTML = `<span class="text-red-600">❌ Wrong! It's "${act.action}"!</span>`;
+          resetStreak();
+        }
+        currentQ++;
+        setTimeout(showActivity, 2000);
+      };
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  showActivity();
+}
+
+// ==================== VPR TASKS ====================
+function initVPRTask1() {
+  const statements = [
+    { text: 'Tony gets up at seven o\'clock every day.', answer: 'True' },
+    { text: 'Tony usually has breakfast at half past seven.', answer: 'True' },
+    { text: 'Tony goes jogging in the morning.', answer: 'False' },
+    { text: 'Tony goes to school at quarter past eight.', answer: 'True' },
+    { text: 'Tony always does the shopping with his mum.', answer: 'False' },
+    { text: 'Tony never goes to bed after midnight.', answer: 'True' }
+  ];
+
+  const container = document.getElementById('vprTask1');
+  container.innerHTML = '';
+
+  statements.forEach((s, si) => {
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-4 bg-white rounded-xl p-5 shadow-lg';
+    div.innerHTML = `
+      <span class="font-extrabold text-2xl min-w-[50px]">${si + 1}.</span>
+      <p class="flex-1 text-xl">${s.text}</p>
+      <div class="flex gap-3">
+        <button onclick="checkVPR1(this, '${s.answer}', 'True')" class="border-3 border-green-300 rounded-xl px-6 py-3 font-extrabold text-xl hover:bg-green-50 btn-animate">T</button>
+        <button onclick="checkVPR1(this, '${s.answer}', 'False')" class="border-3 border-red-300 rounded-xl px-6 py-3 font-extrabold text-xl hover:bg-red-50 btn-animate">F</button>
+        <button onclick="checkVPR1(this, '${s.answer}', 'Not stated')" class="border-3 border-yellow-300 rounded-xl px-6 py-3 font-extrabold text-xl hover:bg-yellow-50 btn-animate">NS</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function checkVPR1(btn, correct, selected) {
+  const parent = btn.parentElement;
+  const buttons = parent.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    addScore(3);
+  } else {
+    btn.classList.add('wrong');
+    buttons.forEach(b => { if (b.textContent[0] === correct[0]) b.classList.add('correct'); });
+    resetStreak();
+  }
+}
+
+function initVPRTask2() {
+  const questions = [
+    { q: 'She ___ goes to school at 8 o\'clock.', options: ['A) always', 'B) at', 'C) in', 'D) on'], correct: 0 },
+    { q: 'I have breakfast ___ the morning.', options: ['A) at', 'B) on', 'C) in', 'D) to'], correct: 2 },
+    { q: 'We go jogging ___ Saturdays.', options: ['A) in', 'B) at', 'C) on', 'D) of'], correct: 2 },
+    { q: 'He ___ never late for school.', options: ['A) are', 'B) is', 'C) am', 'D) be'], correct: 1 },
+    { q: 'What time ___ it?', options: ['A) are', 'B) am', 'C) is', 'D) be'], correct: 2 }
+  ];
+
+  const container = document.getElementById('vprTask2');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'bg-white rounded-xl p-6 shadow-lg';
+    div.innerHTML = `<p class="font-extrabold text-2xl mb-4">${qi + 1}. ${q.q}</p><div class="grid grid-cols-2 gap-3" id="vpr2q${qi}"></div>`;
+    container.appendChild(div);
+
+    const optsDiv = div.querySelector(`#vpr2q${qi}`);
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'bg-gray-50 border-3 border-gray-200 rounded-xl p-4 text-left hover:border-orange-400 hover:bg-orange-50 transition-all btn-animate text-xl';
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = optsDiv.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        if (oi === q.correct) {
+          btn.classList.add('correct');
+          addScore(3);
+        } else {
+          btn.classList.add('wrong');
+          allBtns[q.correct].classList.add('correct');
+          resetStreak();
+        }
+      };
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function initVPRTask3() {
+  const sentences = [
+    { sentence: 'I have ___ at 7:30.', answer: 'breakfast' },
+    { sentence: 'I do my ___ after school.', answer: 'homework' },
+    { sentence: 'We have ___ at 1 o\'clock.', answer: 'lunch' },
+    { sentence: 'Our family has ___ at 7 o\'clock.', answer: 'dinner' },
+    { sentence: 'I go ___ every morning.', answer: 'jogging' }
+  ];
+
+  const container = document.getElementById('vprTask3');
+  container.innerHTML = '';
+
+  sentences.forEach((s, si) => {
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-3 bg-white rounded-xl p-5 shadow-lg';
+    const parts = s.sentence.split('___');
+    div.innerHTML = `<span class="text-2xl">${parts[0]}</span>`;
+
+    const select = document.createElement('select');
+    select.className = 'border-3 border-yellow-300 rounded-xl px-4 py-2 font-extrabold text-xl focus:border-yellow-500 focus:outline-none';
+    select.innerHTML = '<option value="">Choose...</option>' + ['breakfast', 'homework', 'lunch', 'dinner', 'jogging'].map(w => `<option value="${w}">${w}</option>`).join('');
+    select.onchange = () => {
+      if (select.value === s.answer) {
+        select.classList.add('correct');
+        select.disabled = true;
+        addScore(2);
+      } else {
+        select.classList.add('wrong');
+        select.classList.add('shake');
+        setTimeout(() => select.classList.remove('wrong', 'shake'), 800);
+        resetStreak();
+      }
+    };
+    div.appendChild(select);
+    div.innerHTML += `<span class="text-2xl">${parts[1]}</span>`;
+    container.appendChild(div);
+  });
+}
+
+function checkVPRWriting() {
+  const text = document.getElementById('vprWriting').value.trim();
+  const words = text.split(/\s+/).filter(w => w.length > 0);
+  const count = words.length;
+
+  if (count >= 40 && count <= 100) {
+    document.getElementById('vprWritingResult').innerHTML = `<span class="text-green-600">✅ Good length! (${count} words) — Keep writing!</span>`;
+    addScore(10);
+    showConfetti();
+  } else if (count < 40) {
+    document.getElementById('vprWritingResult').innerHTML = `<span class="text-yellow-600">⚠️ Too short (${count} words). Write 60-80 words!</span>`;
+    resetStreak();
+  } else {
+    document.getElementById('vprWritingResult').innerHTML = `<span class="text-yellow-600">⚠️ Too long (${count} words). Write 60-80 words!</span>`;
+    resetStreak();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const textarea = document.getElementById('vprWriting');
+  if (textarea) {
+    textarea.addEventListener('input', () => {
+      const words = textarea.value.trim().split(/\s+/).filter(w => w.length > 0);
+      document.getElementById('wordCount').textContent = `${words.length} / 60-80 words`;
+    });
+  }
+});
+
+// ==================== HOMEWORK ====================
+function initHomeworkEasy() {
+  const matchData = [
+    { en: 'get up', ru: 'просыпаться' },
+    { en: 'have breakfast', ru: 'завтракать' },
+    { en: 'go to school', ru: 'идти в школу' },
+    { en: 'do homework', ru: 'делать ДЗ' }
+  ];
+
+  const e1Div = document.getElementById('hwEasy1');
+  e1Div.innerHTML = '';
+  matchData.forEach(m => {
+    e1Div.innerHTML += `
+      <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4 shadow-sm">
+        <span class="font-extrabold text-2xl">${m.en}</span>
+        <span class="text-gray-400 text-3xl">→</span>
+        <input type="text" data-answer="${m.ru}" class="border-3 border-gray-300 rounded-xl px-4 py-2 w-40 text-center text-xl focus:border-green-500 focus:outline-none" placeholder="translation">
+        <button onclick="checkHW(this)" class="text-green-500 font-bold text-2xl">✓</button>
+      </div>
+    `;
+  });
+
+  const e2Div = document.getElementById('hwEasy2');
+  const sentences2 = ['I ___ at 7 o\'clock.', 'I ___ at 7:30.', 'I ___ at 8 o\'clock.', 'I ___ at 5 o\'clock.', 'I ___ at 10 o\'clock.'];
+  const answers2 = ['get up', 'have breakfast', 'go to school', 'do homework', 'go to bed'];
+  e2Div.innerHTML = '';
+  sentences2.forEach((s, i) => {
+    const parts = s.split('___');
+    e2Div.innerHTML += `
+      <div class="flex items-center gap-3">
+        <span class="text-2xl font-bold">${i + 1}.</span>
+        <span class="text-2xl">${parts[0]}</span>
+        <input type="text" data-answer="${answers2[i]}" class="border-3 border-gray-300 rounded-xl px-4 py-2 w-44 text-center text-xl focus:border-green-500 focus:outline-none" placeholder="...">
+        <span class="text-2xl">${parts[1]}</span>
+        <button onclick="checkHW(this)" class="text-green-500 font-bold text-2xl">✓</button>
+      </div>
+    `;
+  });
+
+  const e3Div = document.getElementById('hwEasy3');
+  const times = [
+    { time: '7:00', answer: 'seven o\'clock' },
+    { time: '3:30', answer: 'half past three' },
+    { time: '6:15', answer: 'quarter past six' }
+  ];
+  e3Div.innerHTML = '';
+  times.forEach(t => {
+    e3Div.innerHTML += `
+      <div class="flex items-center gap-3">
+        <span class="text-2xl font-extrabold">${t.time} =</span>
+        <input type="text" data-answer="${t.answer}" class="border-3 border-gray-300 rounded-xl px-4 py-2 flex-1 text-center text-xl focus:border-green-500 focus:outline-none" placeholder="write in words">
+        <button onclick="checkHW(this)" class="text-green-500 font-bold text-2xl">✓</button>
+      </div>
+    `;
+  });
+}
+
+function checkHW(btn) {
+  const input = btn.previousElementSibling;
+  const answer = input.dataset.answer.toLowerCase().trim();
+  const userAnswer = input.value.toLowerCase().trim();
+
+  if (userAnswer === answer) {
+    input.classList.add('correct');
+    input.disabled = true;
+    btn.style.display = 'none';
+    addScore(2);
+  } else {
+    input.classList.add('wrong');
+    input.classList.add('shake');
+    setTimeout(() => { input.classList.remove('wrong', 'shake'); }, 800);
+    resetStreak();
+  }
+}
+
+function initHomeworkMedium() {
+  const m1Div = document.getElementById('hwMedium1');
+  const adverbs = ['never', 'sometimes', 'often', 'usually', 'always'];
+  const shuffled = [...adverbs].sort(() => Math.random() - 0.5);
+  m1Div.innerHTML = '';
+  shuffled.forEach(adv => {
+    m1Div.innerHTML += `<button onclick="orderAdverb(this)" class="bg-yellow-100 border-3 border-yellow-300 rounded-xl px-6 py-3 font-extrabold text-xl hover:border-yellow-500 btn-animate">${adv}</button>`;
+  });
+
+  const m2Div = document.getElementById('hwMedium2');
+  const preps = [
+    { sentence: 'I get up ___ 7 o\'clock.', answer: 'at' },
+    { sentence: 'She goes to school ___ the morning.', answer: 'in' },
+    { sentence: 'We have lunch ___ noon.', answer: 'at' },
+    { sentence: 'They play football ___ Saturday.', answer: 'on' },
+    { sentence: 'He reads ___ the evening.', answer: 'in' }
+  ];
+  m2Div.innerHTML = '';
+  preps.forEach(p => {
+    const parts = p.sentence.split('___');
+    m2Div.innerHTML += `
+      <div class="flex items-center gap-3">
+        <span class="text-xl">${parts[0]}</span>
+        <select onchange="checkPrep(this, '${p.answer}')" class="border-3 border-yellow-300 rounded-xl px-4 py-2 font-extrabold text-xl focus:outline-none">
+          <option value="">...</option><option value="at">at</option><option value="in">in</option><option value="on">on</option>
+        </select>
+        <span class="text-xl">${parts[1]}</span>
+      </div>
+    `;
+  });
+
+  const m3Div = document.getElementById('hwMedium3');
+  const prompts = [
+    { word: 'always', hint: 'I ___ (get up) at 7 o\'clock.' },
+    { word: 'never', hint: 'She ___ (eat) meat.' },
+    { word: 'sometimes', hint: 'They ___ (watch) TV in the evening.' }
+  ];
+  m3Div.innerHTML = '';
+  prompts.forEach(p => {
+    m3Div.innerHTML += `
+      <div class="flex items-center gap-3">
+        <span class="font-extrabold text-yellow-600 text-2xl">${p.word}:</span>
+        <input type="text" class="border-3 border-yellow-300 rounded-xl px-4 py-2 flex-1 text-xl focus:border-yellow-500 focus:outline-none" placeholder="${p.hint}">
+      </div>
+    `;
+  });
+}
+
+function orderAdverb(btn) {
+  const container = document.getElementById('hwMedium1');
+  const correctOrder = ['always', 'usually', 'often', 'sometimes', 'never'];
+  const currentOrder = Array.from(container.querySelectorAll('button')).map(b => b.textContent);
+
+  if (currentOrder[0] === 'always' && currentOrder[1] === 'usually' && currentOrder[2] === 'often' && currentOrder[3] === 'sometimes' && currentOrder[4] === 'never') {
+    container.querySelectorAll('button').forEach(b => b.classList.add('correct'));
+    addScore(10);
+    showConfetti();
+    document.getElementById('hwMedium1Check').innerHTML = '<span class="text-green-600 font-extrabold text-2xl">✅ Correct order!</span>';
+  }
+}
+
+function checkPrep(select, answer) {
+  if (select.value === answer) {
+    select.classList.add('correct');
+    select.disabled = true;
+    addScore(2);
+  } else {
+    select.classList.add('wrong');
+    setTimeout(() => select.classList.remove('wrong'), 800);
+    resetStreak();
+  }
+}
+
+function initHomeworkHard() {
+  const h1Div = document.getElementById('hwHard1');
+  const errors = [
+    { wrong: 'I always am late for school.', correct: 'I am always late for school.' },
+    { wrong: 'She go to school at 8 o\'clock.', correct: 'She goes to school at 8 o\'clock.' },
+    { wrong: 'They plays football on Saturday.', correct: 'They play football on Saturday.' },
+    { wrong: 'He never is hungry.', correct: 'He is never hungry.' }
+  ];
+
+  h1Div.innerHTML = '';
+  errors.forEach((e, ei) => {
+    h1Div.innerHTML += `
+      <div class="bg-red-50 rounded-xl p-6 border-3 border-red-200">
+        <p class="text-red-600 line-through mb-3 text-xl">❌ ${e.wrong}</p>
+        <input type="text" data-answer="${e.correct.toLowerCase()}" class="w-full border-3 border-gray-300 rounded-xl px-4 py-3 text-xl focus:border-green-500 focus:outline-none" placeholder="Write the correct sentence...">
+        <button onclick="checkHW(this)" class="mt-3 bg-green-500 text-white px-6 py-2 rounded-xl font-extrabold text-xl hover:bg-green-600 btn-animate">Check</button>
+      </div>
+    `;
+  });
+
+  const h3Div = document.getElementById('hwHard3');
+  const questions = [
+    'What time do you get up?',
+    'Do you go jogging in the morning?',
+    'What do you do in the afternoon?',
+    'What time do you have dinner?',
+    'What do you do in the evening?'
+  ];
+  h3Div.innerHTML = '';
+  questions.forEach((q, qi) => {
+    h3Div.innerHTML += `
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="font-extrabold text-red-600 text-xl">Q${qi + 1}: ${q}</p>
+        <textarea class="w-full border-3 border-gray-300 rounded-xl p-4 mt-2 text-xl focus:border-red-500 focus:outline-none resize-none" rows="2" placeholder="Write answer..."></textarea>
+      </div>
+    `;
+  });
+}
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initVocabQuiz();
+  updateLevel();
+});
+</script>
+</body>
+</html>
+
